@@ -1140,8 +1140,6 @@ void CTPTradeGateWay::OnRspError(CThostFtdcRspInfoField *pRspInfo, int nRequestI
         strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-        strncpy(message.EventLog.Ticker, pOrderAction->InstrumentID, sizeof(message.EventLog.Ticker));
-        strncpy(message.EventLog.ExchangeID, pOrderAction->ExchangeID, sizeof(message.EventLog.ExchangeID));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnRspError Account:{} ErrorID:{}, ErrorMessage:{}",
                         m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
         strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
