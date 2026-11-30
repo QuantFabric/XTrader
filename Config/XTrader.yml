@@ -1,6 +1,8 @@
 XTraderConfig:
   Product : Test
   Broker : SimNow
+  TradeServerIP:
+  TradeServerPort: 
   BrokerID : 9999
   Account : 188795
   Password : xxxxxx

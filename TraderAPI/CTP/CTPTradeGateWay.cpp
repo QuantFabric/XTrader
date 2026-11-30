@@ -911,7 +911,7 @@ void CTPTradeGateWay::OnRspOrderInsert(CThostFtdcInputOrderField *pInputOrder, C
             FMTLOG(fmtlog::WRN, "CTPTrader:OnRspOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} not found Order, OrderRef:{}",
                     pInputOrder->BrokerID, pInputOrder->InvestorID, pInputOrder->InstrumentID, pInputOrder->OrderRef);
         }
-        FMTLOG(fmtlog::INF, "CTPTrader:OnRspOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} OrderRef:{} UserID:{} OrderPriceType:{} "
+        FMTLOG(fmtlog::WRN, "CTPTrader:OnRspOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} OrderRef:{} UserID:{} OrderPriceType:{} "
                             "Direction:{} CombOffsetFlag:{} CombHedgeFlag:{} LimitPrice:{} VolumeTotalOriginal:{} TimeCondition:{} "
                             "VolumeCondition:{} MinVolume:{} ContingentCondition:{} StopPrice:{} ForceCloseReason:{} IsAutoSuspend:{} "
                             "BusinessUnit:{} RequestID:{} UserForceClose:{} IsSwapOrder:{} ExchangeID:{} InvestUnitID:{} AccountID:{} "
@@ -998,7 +998,7 @@ void CTPTradeGateWay::OnErrRtnOrderInsert(CThostFtdcInputOrderField *pInputOrder
             FMTLOG(fmtlog::WRN, "CTPTrader:OnErrRtnOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} not found Order, OrderRef:{}",
                     pInputOrder->BrokerID, pInputOrder->InvestorID, pInputOrder->InstrumentID, pInputOrder->OrderRef);
         }
-        FMTLOG(fmtlog::INF, "CTPTrader:OnErrRtnOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} OrderRef:{} UserID:{} OrderPriceType:{} "
+        FMTLOG(fmtlog::WRN, "CTPTrader:OnErrRtnOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} OrderRef:{} UserID:{} OrderPriceType:{} "
                             "Direction:{} CombOffsetFlag:{} CombHedgeFlag:{} LimitPrice:{} VolumeTotalOriginal:{} TimeCondition:{} "
                             "VolumeCondition:{} MinVolume:{} ContingentCondition:{} StopPrice:{} ForceCloseReason:{} IsAutoSuspend:{} "
                             "BusinessUnit:{} RequestID:{} UserForceClose:{} IsSwapOrder:{} ExchangeID:{} InvestUnitID:{} AccountID:{} "
@@ -1018,7 +1018,7 @@ void CTPTradeGateWay::OnRspOrderAction(CThostFtdcInputOrderActionField *pInputOr
 {
     if(IsRspError(pRspInfo) && pInputOrderAction != NULL)
     {
-        FMTLOG(fmtlog::INF, "CTPTrader:OnRspOrderAction, BrokerID:{}, Account:{} InstrumentID:{} OrderActionRef:{} OrderRef:{} RequestID:{} "
+        FMTLOG(fmtlog::WRN, "CTPTrader:OnRspOrderAction, BrokerID:{}, Account:{} InstrumentID:{} OrderActionRef:{} OrderRef:{} RequestID:{} "
                             "FrontID:{} SessionID:{} ExchangeID:{} OrderSysID:{} ActionFlag:{} LimitPrice:{} VolumeChange:{} UserID:{} "
                             "InvestUnitID:{} MacAddress:{} IPAddress:{} ErrorID:{} ErrorMsg:{}",
                 pInputOrderAction->BrokerID, pInputOrderAction->InvestorID, pInputOrderAction->InstrumentID,
@@ -1140,8 +1140,6 @@ void CTPTradeGateWay::OnRspError(CThostFtdcRspInfoField *pRspInfo, int nRequestI
         strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-        strncpy(message.EventLog.Ticker, pOrderAction->InstrumentID, sizeof(message.EventLog.Ticker));
-        strncpy(message.EventLog.ExchangeID, pOrderAction->ExchangeID, sizeof(message.EventLog.ExchangeID));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnRspError Account:{} ErrorID:{}, ErrorMessage:{}",
                         m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
         strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));

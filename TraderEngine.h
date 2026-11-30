@@ -72,6 +72,7 @@ private:
                                         8, std::shared_mutex>
     StrategyChannelMapT;
     StrategyChannelMapT m_StrategyChannelMap;
+    std::string m_AppName;
 };
 
 #endif // TRADERENGINE_HPP

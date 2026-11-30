@@ -139,6 +139,23 @@ void TraderEngine::HelperFunc()
                 m_TradeGateWay->ReqQryFund();
                 PreTimeStamp += 1;
             }
+            if(!Utils::HeartbeatCheck(m_XTraderConfig.TradeServerIP.c_str(), m_XTraderConfig.TradeServerPort))
+            {
+                Message::PackMessage msg;
+                memset(&msg, 0, sizeof(msg));
+                msg.MessageType = Message::EMessageType::EEventLog;
+                memcpy(msg.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(msg.EventLog.Broker));
+                memcpy(msg.EventLog.Product, m_XTraderConfig.Product.c_str(), sizeof(msg.EventLog.Product));
+                memcpy(msg.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(msg.EventLog.Account));
+                memcpy(msg.EventLog.App, m_AppName.c_str(), sizeof(msg.EventLog.App));
+                msg.EventLog.Level = Message::EEventLogLevel::EERROR;
+                snprintf(msg.EventLog.Event, sizeof(msg.EventLog.Event), "Account:%s Heartbeat TIMEOUT Disconnected to %s:%d", 
+                        m_XTraderConfig.Account.c_str(), m_XTraderConfig.TradeServerIP.c_str(), m_XTraderConfig.TradeServerPort);
+                strncpy(msg.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(msg.EventLog.UpdateTime));
+                m_HPPackClient->SendData(reinterpret_cast<const unsigned char *>(&msg), sizeof(msg));
+                FMTLOG(fmtlog::ERR, "TraderEngine::HelperFunc Account:{} Heartbeat TIMEOUT Disconnected to {}:{}", 
+                        m_XTraderConfig.Account, m_XTraderConfig.TradeServerIP, m_XTraderConfig.TradeServerPort);
+            }
         }
     }
 }
@@ -667,4 +684,5 @@ void TraderEngine::UpdateAppStatus(const std::string& cmd, Message::TAppStatus& 
     strncpy(AppStatus.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AppStatus.UpdateTime));
     FMTLOG(fmtlog::INF, "TraderEngine::UpdateAppStatus AppCommitID:{} AppUtilsCommitID:{} SoCommitID:{} SoUtilsCommitID:{} SHMServerCommitID:{} CMD:{}",
             APP_COMMITID, UTILS_COMMITID, SoCommitID, SoUtilsCommitID, SHMSERVER_COMMITID, AppStatus.StartScript);
+    m_AppName = AppName;
 }
