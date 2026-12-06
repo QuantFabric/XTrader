@@ -1454,7 +1454,7 @@ void REMTradeGateWay::OnQueryAccountPosition(const char* pAccount, EES_AccountPo
                     {
                         AccountPosition.FuturePosition.LongTdVolume = pAccoutnPosition->m_TodayQty;
                         AccountPosition.FuturePosition.LongYdVolume = pAccoutnPosition->m_OvnQty;
-                        AccountPosition.FuturePosition.LongOpenVolume = pAccoutnPosition->m_TodayQty - pAccoutnPosition->m_OvnQty;
+                        AccountPosition.FuturePosition.LongOpenVolume = pAccoutnPosition->m_TodayQty;
                         if(AccountPosition.FuturePosition.LongOpenVolume > 0)
                         {
                             AccountPosition.FuturePosition.LongTdVolume += AccountPosition.FuturePosition.LongYdVolume;
@@ -1469,7 +1469,7 @@ void REMTradeGateWay::OnQueryAccountPosition(const char* pAccount, EES_AccountPo
                     {
                         AccountPosition.FuturePosition.ShortTdVolume = pAccoutnPosition->m_TodayQty;
                         AccountPosition.FuturePosition.ShortYdVolume = pAccoutnPosition->m_OvnQty;
-                        AccountPosition.FuturePosition.ShortOpenVolume = pAccoutnPosition->m_TodayQty - pAccoutnPosition->m_OvnQty;
+                        AccountPosition.FuturePosition.ShortOpenVolume = pAccoutnPosition->m_TodayQty;
                         if(AccountPosition.FuturePosition.ShortOpenVolume > 0)
                         {
                             AccountPosition.FuturePosition.ShortTdVolume += AccountPosition.FuturePosition.ShortYdVolume;

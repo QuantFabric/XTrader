@@ -24,7 +24,7 @@ public:
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "FutureTradeGateWay::RepayMarginDirect Account:{} invalid Command", m_XTraderConfig.Account);
         strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
-        FMTLOG(fmtlog::ERR, "FutureTradeGateWay::RepayMarginDirect Account:{} invalid Command", m_XTraderConfig.Account);
+        FMTLOG(fmtlog::ERR, "FutureTrader::RepayMarginDirect Account:{} invalid Command", m_XTraderConfig.Account);
     }
 
     virtual void TransferFundIn(double value)
@@ -40,7 +40,7 @@ public:
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "FutureTradeGateWay::TransferFundIn Account:{} invalid Command", m_XTraderConfig.Account);
         strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
-        FMTLOG(fmtlog::ERR, "FutureTradeGateWay::TransferFundIn Account:{} invalid Command", m_XTraderConfig.Account);
+        FMTLOG(fmtlog::ERR, "FutureTrader::TransferFundIn Account:{} invalid Command", m_XTraderConfig.Account);
     }
 
     virtual void TransferFundOut(double value)
@@ -56,7 +56,7 @@ public:
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "FutureTradeGateWay::TransferFundOut Account:{} invalid Command", m_XTraderConfig.Account);
         strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
-        FMTLOG(fmtlog::ERR, "FutureTradeGateWay::TransferFundOut Account:{} invalid Command", m_XTraderConfig.Account);
+        FMTLOG(fmtlog::ERR, "FutureTrader::TransferFundOut Account:{} invalid Command", m_XTraderConfig.Account);
     }
 
     virtual void UpdatePosition(const Message::TOrderStatus& OrderStatus, Message::TAccountPosition& position)
@@ -118,8 +118,26 @@ public:
             if(Message::EOrderStatusType::EPARTTRADED == OrderStatus.OrderStatus  ||
                     Message::EOrderStatusType::EALLTRADED == OrderStatus.OrderStatus)
             {
-                position.FuturePosition.LongTdVolume -= OrderStatus.TradedVolume;
-                position.FuturePosition.LongClosingTdVolume -= OrderStatus.TradedVolume;
+                if(position.FuturePosition.LongTdVolume >= OrderStatus.TradedVolume)
+                {
+                    position.FuturePosition.LongTdVolume -= OrderStatus.TradedVolume;
+                }
+                else
+                {
+                    position.FuturePosition.LongTdVolume += position.FuturePosition.LongYdVolume;
+                    position.FuturePosition.LongTdVolume -= OrderStatus.TradedVolume;
+                    position.FuturePosition.LongYdVolume = 0;
+                }
+                if(position.FuturePosition.LongClosingTdVolume >= OrderStatus.TradedVolume)
+                {
+                    position.FuturePosition.LongClosingTdVolume -= OrderStatus.TradedVolume;
+                }
+                else
+                {
+                    position.FuturePosition.LongClosingTdVolume += position.FuturePosition.LongClosingYdVolume;
+                    position.FuturePosition.LongClosingTdVolume -= OrderStatus.TradedVolume;
+                    position.FuturePosition.LongClosingYdVolume = 0;
+                }
             }
             else if(Message::EOrderStatusType::EORDER_SENDED == OrderStatus.OrderStatus)
             {
@@ -130,15 +148,42 @@ public:
                     Message::EOrderStatusType::EBROKER_ERROR == OrderStatus.OrderStatus ||
                     Message::EOrderStatusType::EEXCHANGE_ERROR == OrderStatus.OrderStatus)
             {
-                position.FuturePosition.LongClosingTdVolume -= OrderStatus.CanceledVolume;
+                if(position.FuturePosition.LongClosingTdVolume >= OrderStatus.CanceledVolume)
+                {
+                    position.FuturePosition.LongClosingTdVolume -= OrderStatus.CanceledVolume;
+                }
+                else
+                {
+                    position.FuturePosition.LongClosingTdVolume += position.FuturePosition.LongClosingYdVolume;
+                    position.FuturePosition.LongClosingTdVolume -= OrderStatus.CanceledVolume;
+                    position.FuturePosition.LongClosingYdVolume = 0;
+                }
             }
             break;
         case Message::EOrderSide::ECLOSE_TD_SHORT:
             if(Message::EOrderStatusType::EPARTTRADED == OrderStatus.OrderStatus  ||
                     Message::EOrderStatusType::EALLTRADED == OrderStatus.OrderStatus)
             {
-                position.FuturePosition.ShortTdVolume -= OrderStatus.TradedVolume;
-                position.FuturePosition.ShortClosingTdVolume -= OrderStatus.TradedVolume;
+                if(position.FuturePosition.ShortTdVolume >= OrderStatus.TradedVolume)
+                {
+                    position.FuturePosition.ShortTdVolume -= OrderStatus.TradedVolume;
+                }
+                else
+                {
+                    position.FuturePosition.ShortTdVolume += position.FuturePosition.ShortYdVolume;
+                    position.FuturePosition.ShortTdVolume -= OrderStatus.TradedVolume;
+                    position.FuturePosition.ShortYdVolume = 0;
+                }
+                if(position.FuturePosition.ShortClosingTdVolume >= OrderStatus.TradedVolume)
+                {
+                    position.FuturePosition.ShortClosingTdVolume -= OrderStatus.TradedVolume;
+                }
+                else
+                {
+                    position.FuturePosition.ShortClosingTdVolume += position.FuturePosition.ShortClosingYdVolume;
+                    position.FuturePosition.ShortClosingTdVolume -= OrderStatus.TradedVolume;
+                    position.FuturePosition.ShortClosingYdVolume = 0;
+                }
             }
             else if(Message::EOrderStatusType::EORDER_SENDED == OrderStatus.OrderStatus)
             {
@@ -149,15 +194,43 @@ public:
                     Message::EOrderStatusType::EBROKER_ERROR == OrderStatus.OrderStatus ||
                     Message::EOrderStatusType::EEXCHANGE_ERROR == OrderStatus.OrderStatus)
             {
-                position.FuturePosition.ShortClosingTdVolume -= OrderStatus.CanceledVolume;
+                if(position.FuturePosition.ShortClosingTdVolume >= OrderStatus.CanceledVolume)
+                {
+                    position.FuturePosition.ShortClosingTdVolume -= OrderStatus.CanceledVolume;
+                }
+                else
+                {
+                    position.FuturePosition.ShortClosingTdVolume += position.FuturePosition.ShortClosingYdVolume;
+                    position.FuturePosition.ShortClosingTdVolume -= OrderStatus.CanceledVolume;
+                    position.FuturePosition.ShortClosingYdVolume = 0;
+                }
             }
             break;
         case Message::EOrderSide::ECLOSE_YD_LONG:
             if(Message::EOrderStatusType::EPARTTRADED == OrderStatus.OrderStatus  ||
                     Message::EOrderStatusType::EALLTRADED == OrderStatus.OrderStatus)
             {
-                position.FuturePosition.LongYdVolume -= OrderStatus.TradedVolume;
-                position.FuturePosition.LongClosingYdVolume -= OrderStatus.TradedVolume;
+                if(position.FuturePosition.LongYdVolume >= OrderStatus.TradedVolume)
+                {
+                    position.FuturePosition.LongYdVolume -= OrderStatus.TradedVolume;
+                }
+                else
+                {
+                    position.FuturePosition.LongTdVolume += position.FuturePosition.LongYdVolume;
+                    position.FuturePosition.LongTdVolume -= OrderStatus.TradedVolume;
+                    position.FuturePosition.LongYdVolume = 0;
+                }
+                if(position.FuturePosition.LongClosingYdVolume >= OrderStatus.TradedVolume)
+                {
+                    position.FuturePosition.LongClosingYdVolume -= OrderStatus.TradedVolume;
+                }
+                else
+                {
+                    position.FuturePosition.LongClosingTdVolume += position.FuturePosition.LongClosingYdVolume;
+                    position.FuturePosition.LongClosingTdVolume -= OrderStatus.TradedVolume;
+                    position.FuturePosition.LongClosingYdVolume = 0;
+                }
+                
             }
             else if(Message::EOrderStatusType::EORDER_SENDED == OrderStatus.OrderStatus)
             {
@@ -168,15 +241,42 @@ public:
                     Message::EOrderStatusType::EBROKER_ERROR == OrderStatus.OrderStatus ||
                     Message::EOrderStatusType::EEXCHANGE_ERROR == OrderStatus.OrderStatus)
             {
-                position.FuturePosition.LongClosingYdVolume -= OrderStatus.CanceledVolume;
+                if(position.FuturePosition.LongClosingYdVolume >= OrderStatus.CanceledVolume)
+                {
+                    position.FuturePosition.LongClosingYdVolume -= OrderStatus.CanceledVolume;
+                }
+                else
+                {
+                    position.FuturePosition.LongClosingTdVolume -= position.FuturePosition.LongClosingYdVolume;
+                    position.FuturePosition.LongClosingTdVolume -= OrderStatus.CanceledVolume;
+                    position.FuturePosition.LongClosingYdVolume = 0;
+                }
             }
             break;
         case Message::EOrderSide::ECLOSE_YD_SHORT:
             if(Message::EOrderStatusType::EPARTTRADED == OrderStatus.OrderStatus  ||
                     Message::EOrderStatusType::EALLTRADED == OrderStatus.OrderStatus)
             {
-                position.FuturePosition.ShortYdVolume -= OrderStatus.TradedVolume;
-                position.FuturePosition.ShortClosingYdVolume -= OrderStatus.TradedVolume;
+                if(position.FuturePosition.ShortYdVolume >= OrderStatus.TradedVolume)
+                {
+                    position.FuturePosition.ShortYdVolume -= OrderStatus.TradedVolume;
+                }
+                else
+                {   
+                    position.FuturePosition.ShortTdVolume += position.FuturePosition.ShortYdVolume;
+                    position.FuturePosition.ShortTdVolume -= OrderStatus.TradedVolume;
+                    position.FuturePosition.ShortYdVolume = 0;
+                }
+                if(position.FuturePosition.ShortClosingYdVolume >= OrderStatus.TradedVolume)
+                {
+                    position.FuturePosition.ShortClosingYdVolume -= OrderStatus.TradedVolume;
+                }
+                else
+                {
+                    position.FuturePosition.ShortClosingTdVolume += position.FuturePosition.ShortClosingYdVolume;
+                    position.FuturePosition.ShortClosingTdVolume -= OrderStatus.TradedVolume;
+                    position.FuturePosition.ShortClosingYdVolume = 0;
+                }
             }
             else if(Message::EOrderStatusType::EORDER_SENDED == OrderStatus.OrderStatus)
             {
@@ -187,7 +287,16 @@ public:
                     Message::EOrderStatusType::EBROKER_ERROR == OrderStatus.OrderStatus ||
                     Message::EOrderStatusType::EEXCHANGE_ERROR == OrderStatus.OrderStatus)
             {
-                position.FuturePosition.ShortClosingYdVolume -= OrderStatus.CanceledVolume;
+                if(position.FuturePosition.ShortClosingYdVolume >= OrderStatus.CanceledVolume)
+                {
+                    position.FuturePosition.ShortClosingYdVolume -= OrderStatus.CanceledVolume;
+                }
+                else
+                {
+                    position.FuturePosition.ShortClosingTdVolume += position.FuturePosition.ShortClosingYdVolume;
+                    position.FuturePosition.ShortClosingTdVolume -= OrderStatus.CanceledVolume;
+                    position.FuturePosition.ShortClosingYdVolume = 0;
+                }
             }
             break;
         default:
@@ -293,7 +402,7 @@ public:
                     strncpy(AccountPosition.ExchangeID, it->ExchangeID.c_str(), sizeof(AccountPosition.ExchangeID));
                 });
         }
-        FMTLOG(fmtlog::INF, "FutureTradeGateWay::InitPosition Account:{} Tickers:{}", m_XTraderConfig.Account, m_TickerPropertyList.size());
+        FMTLOG(fmtlog::INF, "FutureTrader::InitPosition Account:{} Tickers:{}", m_XTraderConfig.Account, m_TickerPropertyList.size());
     }
         
     virtual void UpdateFund(const Message::TOrderStatus& OrderStatus, Message::TAccountFund& fund)

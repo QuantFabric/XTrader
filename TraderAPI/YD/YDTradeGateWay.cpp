@@ -212,7 +212,7 @@ void YDTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& req)
     const YDAccount* Account = m_YDAccount;
     std::string OrderRef = fmt::format("{}", inputOrder.OrderRef);
     const auto Key = XTrader::MakeAccountTickerKey(m_YDAccount->AccountID, Instrument->InstrumentID);
-    Message::TOrderStatus OrderStatus{};
+    Message::TOrderStatus OrderStatus;
     {
         OrderStatus.BusinessType = m_XTraderConfig.BusinessType;
         strncpy(OrderStatus.Product, m_XTraderConfig.Product.c_str(), sizeof(OrderStatus.Product));
@@ -239,12 +239,12 @@ void YDTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& req)
         [&](Message::TOrderStatus& storedStatus) {
             storedStatus = OrderStatus;
         });
+    UpdateOrderStatus(OrderStatus);
     uint64_t start = Utils::getTimeNs();
     bool ret = m_YDAPI->insertOrder(&inputOrder, Instrument, Account);
     uint64_t end = Utils::getTimeNs();
     if(ret)
     {
-        UpdateOrderStatus(OrderStatus);
         Message::TAccountPosition AccountPosition{};
         XTrader::UpsertParallelMapEntry<Message::TAccountPosition>(
             m_TickerAccountPositionMap, Key,
@@ -260,6 +260,8 @@ void YDTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& req)
     }
     else
     {
+        OrderStatus.OrderStatus = Message::EOrderStatusType::EBROKER_ERROR;
+        UpdateOrderStatus(OrderStatus);
         XTrader::EraseParallelMapEntry(m_OrderStatusMap, OrderRef);
         FMTLOG(fmtlog::WRN, "YDTrader::ReqInsertOrder failed, Account:{} Ticker:{} OrderRef:{} Direction:{:d} "
                             "OffsetFlag:{:d} OrderType:{:d} Price:{} OrderVolume:{}",
