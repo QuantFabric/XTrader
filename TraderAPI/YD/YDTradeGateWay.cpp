@@ -251,6 +251,12 @@ void YDTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& req)
             [&](Message::TAccountPosition& storedPosition) {
                 UpdatePosition(OrderStatus, storedPosition);
                 AccountPosition = storedPosition;
+                AccountPosition.BusinessType = m_XTraderConfig.BusinessType;
+                strncpy(AccountPosition.Product, m_XTraderConfig.Product.c_str(), sizeof(AccountPosition.Product));
+                strncpy(AccountPosition.Broker, m_XTraderConfig.Broker.c_str(), sizeof(AccountPosition.Broker));
+                strncpy(AccountPosition.Account, m_XTraderConfig.Account.c_str(), sizeof(AccountPosition.Account));
+                strncpy(AccountPosition.ExchangeID, OrderStatus.ExchangeID, sizeof(AccountPosition.ExchangeID));
+                strncpy(AccountPosition.Ticker, OrderStatus.Ticker, sizeof(AccountPosition.Ticker));
             });
         PrintAccountPosition(AccountPosition, "YDTrader::insertOrder ");
         FMTLOG(fmtlog::INF, "YDTrader::ReqInsertOrder successed, Account:{} Ticker:{} OrderRef:{} Direction:{:d} "
@@ -857,6 +863,12 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
                 m_TickerAccountPositionMap, Key,
                 [&](Message::TAccountPosition& AccountPosition) {
                     UpdateQueryPosition(OrderStatus, AccountPosition);
+                    AccountPosition.BusinessType = m_XTraderConfig.BusinessType;
+                    strncpy(AccountPosition.Product, m_XTraderConfig.Product.c_str(), sizeof(AccountPosition.Product));
+                    strncpy(AccountPosition.Broker, m_XTraderConfig.Broker.c_str(), sizeof(AccountPosition.Broker));
+                    strncpy(AccountPosition.Account, m_XTraderConfig.Account.c_str(), sizeof(AccountPosition.Account));
+                    strncpy(AccountPosition.ExchangeID, OrderStatus.ExchangeID, sizeof(AccountPosition.ExchangeID));
+                    strncpy(AccountPosition.Ticker, OrderStatus.Ticker, sizeof(AccountPosition.Ticker));
                 });
         }
         // remove Order
@@ -925,6 +937,12 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
                 m_TickerAccountPositionMap, Key,
                 [&](Message::TAccountPosition& AccountPosition) {
                     UpdatePosition(OrderStatus, AccountPosition);
+                    AccountPosition.BusinessType = m_XTraderConfig.BusinessType;
+                    strncpy(AccountPosition.Product, m_XTraderConfig.Product.c_str(), sizeof(AccountPosition.Product));
+                    strncpy(AccountPosition.Broker, m_XTraderConfig.Broker.c_str(), sizeof(AccountPosition.Broker));
+                    strncpy(AccountPosition.Account, m_XTraderConfig.Account.c_str(), sizeof(AccountPosition.Account));
+                    strncpy(AccountPosition.ExchangeID, OrderStatus.ExchangeID, sizeof(AccountPosition.ExchangeID));
+                    strncpy(AccountPosition.Ticker, OrderStatus.Ticker, sizeof(AccountPosition.Ticker));
                 });
         }
     }

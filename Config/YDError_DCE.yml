@@ -1,0 +1,1567 @@
+Error:
+  -
+    Code: 0
+    Error: NoError
+  -
+    Code: 1
+    Error: No Position To Close
+  -
+    Code: 2
+    Error: No Money To Open
+  -
+    Code: 3
+    Error: System Not Ready
+  -
+    Code: 4
+    Error: Invalid Instrument
+  -
+    Code: 5
+    Error: Invalid Account
+  -
+    Code: 6
+    Error: Order Field Error
+  -
+    Code: 7
+    Error: Memory Exceed
+  -
+    Code: 8
+    Error: No Trading Code In Exchange
+  -
+    Code: 9
+    Error: Can Not Send To Exchange
+  -
+    Code: 10
+    Error: No Trading Right
+  -
+    Code: 11
+    Error: Invalid Order Volume
+  -
+    Code: 12
+    Error: Invalid Client APP
+  -
+    Code: 13
+    Error: Position Limit Exceed
+  -
+    Code: 14
+    Error: Trade Volume Exceed
+  -
+    Code: 15
+    Error: Order Cancel LimitExceed
+  -
+    Code: 16
+    Error: Order Open Limit Exceed
+  -
+    Code: 17
+    Error: Invalid ConnectionID
+  -
+    Code: 18
+    Error: Already Logined
+  -
+    Code: 19
+    Error: Password Error
+  -
+    Code: 20
+    Error: Too Many Requests
+  -
+    Code: 21
+    Error: Invalid Username
+  -
+    Code: 22
+    Error: Username Mismatch
+  -
+    Code: 23
+    Error: Old Password Mismatch
+  -
+    Code: 24
+    Error: Insert Order Too Fast
+  -
+    Code: 25
+    Error: Possible Self Trade
+  -
+    Code: 26
+    Error: No Admin Right
+  -
+    Code: 27
+    Error: Invalid Address
+  -
+    Code: 28
+    Error: Order Type Not Supported
+  -
+    Code: 29
+    Error: Cancel Order Field Error
+  -
+    Code: 30
+    Error: Invalid Exchange
+  -
+    Code: 31
+    Error: Order Not Found
+  -
+    Code: 32
+    Error: Order Not Belong To Account
+  -
+    Code: 33
+    Error: Order Finished
+  -
+    Code: 34
+    Error: Only Limit Order Can Be Canceled
+  -
+    Code: 35
+    Error: Client Report Error
+  -
+    Code: 36
+    Error: Too Many Orders
+  -
+    Code: 37
+    Error: Instrument Can Not Trade
+  -
+    Code: 38
+    Error: YD Order Flag Not Supported
+  -
+    Code: 39
+    Error: Not Option Instrument
+  -
+    Code: 40
+    Error: Price Out Of Limit
+  -
+    Code: 41
+    Error: Cross Price In Quote
+  -
+    Code: 42
+    Error: Quote Field Error
+  -
+    Code: 43
+    Error: Quote Volume Error
+  -
+    Code: 44
+    Error: Quote Not Found
+  -
+    Code: 45
+    Error: Cancel Quote Field Error
+  -
+    Code: 46
+    Error: Quote Not Belong To Account
+  -
+    Code: 47
+    Error: Quote Finished
+  -
+    Code: 48
+    Error: Quote Not Supported
+  -
+    Code: 49
+    Error: Can not Cancel Quote Derived Order
+  -
+    Code: 500
+    Error: Can not Send
+  -
+    Code: 501
+    Error: Too Many In Multi Orders
+  -
+    Code: 1000
+    Error: Exchange Report Error
+  -
+    Code: 11001
+    Error: 会员或交易员不符
+  -
+    Code: 11002
+    Error: 会员不符
+  -
+    Code: 11003
+    Error: CA认证尚未通过，拒绝发送交易
+  -
+    Code: 11004
+    Error: 登录尚未成功，拒绝发送交易
+  -
+    Code: 11005
+    Error: 操作员无权发送该交易
+  -
+    Code: 11006
+    Error: 发送交换机机失败
+  -
+    Code: 11007
+    Error: 用户不符
+  -
+    Code: 11008
+    Error: 密码修改失败
+  -
+    Code: 11009
+    Error: Ca认证请求包错误
+  -
+    Code: 11010
+    Error: 已经经过CA 认证
+  -
+    Code: 11011
+    Error: 没有经过CA 认证 Session
+  -
+    Code: 11012
+    Error: Session认证请求包错误
+  -
+    Code: 11013
+    Error: 登录包错误
+  -
+    Code: 11014
+    Error: 已经登录
+  -
+    Code: 11015
+    Error: 交易员不能超级登录
+  -
+    Code: 11016
+    Error: 定单来源检查错误
+  -
+    Code: 11017
+    Error: 登出
+  -
+    Code: 11018
+    Error: 此本地报单号对应的定单已报入
+  -
+    Code: 11019
+    Error: 席位不存在
+  -
+    Code: 11020
+    Error: 用户不存在
+  -
+    Code: 11021
+    Error: 登录与认证时的席位号不一致
+  -
+    Code: 11022
+    Error: 登录与认证时的用户号不一致
+  -
+    Code: 11023
+    Error: 登录类型错误
+  -
+    Code: 11024
+    Error: 会员不存在
+  -
+    Code: 11025
+    Error: 客户不存在
+  -
+    Code: 11026
+    Error: 合约不存在
+  -
+    Code: 11027
+    Error: 套利合约不存在
+  -
+    Code: 11028
+    Error: 组合合约不存在
+  -
+    Code: 11029
+    Error: 结算账号不存在
+  -
+    Code: 11030
+    Error: 流控上限值修改失败
+  -
+    Code: 11031
+    Error: 该报文在流控范围内
+  -
+    Code: 11032
+    Error: 网关还没有准备好
+  -
+    Code: 11033
+    Error: 席位和网关的行情等级不匹配
+  -
+    Code: 11034
+    Error: API版本号错误
+  -
+    Code: 11035
+    Error: ip或端口号错误
+  -
+    Code: 11036
+    Error: APP信息未填写
+  -
+    Code: 31001
+    Error: 市场状态不允许
+  -
+    Code: 31002
+    Error: 会员号不能为空
+  -
+    Code: 31003
+    Error: 合约不存在
+  -
+    Code: 31004
+    Error: 会员客户检查不通过
+  -
+    Code: 31005
+    Error: 申请数量不合理
+  -
+    Code: 31006
+    Error: 履约对冲申请记录不存在
+  -
+    Code: 31007
+    Error: 期权执行申请记录已撤销
+  -
+    Code: 31008
+    Error: 对冲标志设置错误
+  -
+    Code: 31009
+    Error: 非到期日不能进行设置
+  -
+    Code: 31010
+    Error: 重复设置
+  -
+    Code: 31011
+    Error: 投保标志设置错误
+  -
+    Code: 31012
+    Error: 期权执行申请失败
+  -
+    Code: 31013
+    Error: 履约对冲设置失败
+  -
+    Code: 31014
+    Error: 履约对冲撤销失败
+  -
+    Code: 31015
+    Error: 期权对冲设置失败
+  -
+    Code: 31016
+    Error: 期权对冲撤销失败
+  -
+    Code: 31017
+    Error: 取消自动行权设置失败
+  -
+    Code: 31018
+    Error: 取消自动行权撤销失败
+  -
+    Code: 31019
+    Error: 合约类型不是期权
+  -
+    Code: 31020
+    Error: 品种交易状态不存在
+  -
+    Code: 31021
+    Error: 发送数据包失败
+  -
+    Code: 31022
+    Error: 品种交易状态不允许
+  -
+    Code: 31023
+    Error: 品种延时闭市时间上场失败
+  -
+    Code: 31024
+    Error: 品种延时闭市控制表插入失败
+  -
+    Code: 31025
+    Error: 合约交易状态不存在
+  -
+    Code: 31026
+    Error: 合约交易状态不允许
+  -
+    Code: 31027
+    Error: 品种延时闭市时间记录不存在
+  -
+    Code: 31028
+    Error: 取消自动行权申请记录不存在
+  -
+    Code: 31029
+    Error: 期权对冲申请记录不存在
+  -
+    Code: 31030
+    Error: 期权行权申请记录不存在
+  -
+    Code: 31031
+    Error: 延时闭市状态控制表为空
+  -
+    Code: 41001
+    Error: 定单类别检查错误
+  -
+    Code: 41002
+    Error: 定单类型检查错误
+  -
+    Code: 41003
+    Error: 开平标志错误
+  -
+    Code: 41004
+    Error: 买卖标志检查错误
+  -
+    Code: 41005
+    Error: 投保标志检查错误
+  -
+    Code: 41006
+    Error: 定单属性检查错误
+  -
+    Code: 41007
+    Error: 此定单类别只能下一个定单
+  -
+    Code: 41008
+    Error: 批量定单只能有两个单子
+  -
+    Code: 41009
+    Error: 批量定单两腿定单类别不一致
+  -
+    Code: 41010
+    Error: 会员客户检查不通过
+  -
+    Code: 41011
+    Error: 已经销户
+  -
+    Code: 41012
+    Error: 席位不存在
+  -
+    Code: 41013
+    Error: 席位不属于会员
+  -
+    Code: 41014
+    Error: 合约交易权限检查，合约不可以交易
+  -
+    Code: 41015
+    Error: 合约交易权限检查，合约只可平仓
+  -
+    Code: 41016
+    Error: 该客户该合约不可交易
+  -
+    Code: 41017
+    Error: 该客户该合约只可平仓
+  -
+    Code: 41018
+    Error: 该席位该合约不可交易
+  -
+    Code: 41019
+    Error: 该席位该合约只可平仓
+  -
+    Code: 41020
+    Error: 套利合约不存在
+  -
+    Code: 41021
+    Error: 合约不存在
+  -
+    Code: 41022
+    Error: 批量单只可一个期权定单和一个期货定单
+  -
+    Code: 41023
+    Error: 合约未上市
+  -
+    Code: 41024
+    Error: 下单数量不在合理范围内
+  -
+    Code: 41025
+    Error: 价格最小变动单位不能为0
+  -
+    Code: 41026
+    Error: 价格最小变动单位不符合
+  -
+    Code: 41027
+    Error: 合约行情不存在
+  -
+    Code: 41028
+    Error: 价位不在涨跌幅度内
+  -
+    Code: 41029
+    Error: 止损价位不在涨跌幅度内
+  -
+    Code: 41030
+    Error: 买限价止损单止损价应低于触发后限价
+  -
+    Code: 41031
+    Error: 卖限价止损单止损价应高于触发后限价
+  -
+    Code: 41032
+    Error: 买限价止盈单止盈价应低于触发后限价
+  -
+    Code: 41033
+    Error: 卖限价止盈单止盈价应高于触发后限价
+  -
+    Code: 41034
+    Error: 套利合约行情不存在
+  -
+    Code: 41035
+    Error: 定单状态检查不合法
+  -
+    Code: 41036
+    Error: 定单修改只能修改限价单
+  -
+    Code: 41037
+    Error: 该品种当前是初始化后
+  -
+    Code: 41037
+    Error: 该品种当前是集合竞价申报
+  -
+    Code: 41037
+    Error: 该品种当前是集合竞价申报1 阶段
+  -
+    Code: 41037
+    Error: 该品种当前是集合竞价申报2 阶段
+  -
+    Code: 41037
+    Error: 该品种当前是集合竞价暂停
+  -
+    Code: 41037
+    Error: 该品种当前是集合竞价撮合
+  -
+    Code: 41037
+    Error: 该品种当前是连续交易暂停
+  -
+    Code: 41037
+    Error: 该品种当前是收市
+  -
+    Code: 41038
+    Error: 交易员不能撤强平单
+  -
+    Code: 41039
+    Error: 已经撤单
+  -
+    Code: 41040
+    Error: 完全成交
+  -
+    Code: 41041
+    Error: 委托单不存在
+  -
+    Code: 41042
+    Error: 此会员无结算帐号
+  -
+    Code: 41043
+    Error: 套利策略规则表里不存在此记录
+  -
+    Code: 41044
+    Error: 取不到固定保证金
+  -
+    Code: 41045
+    Error: 该市场状态当前是初始化后
+  -
+    Code: 41045
+    Error: 该市场状态已关闭
+  -
+    Code: 41045
+    Error: 该市场状态当前是暂停
+  -
+    Code: 41046
+    Error: 结算账号禁止开仓
+  -
+    Code: 41047
+    Error: 客户不存在
+  -
+    Code: 41048
+    Error: 期权价格必须大于等于TICK
+  -
+    Code: 41049
+    Error: 期权止损价格必须大于等于TICK
+  -
+    Code: 41050
+    Error: 定单来源检查错误
+  -
+    Code: 41051
+    Error: 期权组合保证金比例表无对应的组合记录
+  -
+    Code: 41052
+    Error: 该合约当前是集合竞价申报
+  -
+    Code: 41052
+    Error: 该合约当前是集合竞价申报1 阶段
+  -
+    Code: 41052
+    Error: 该合约当前是集合竞价申报2 阶段
+  -
+    Code: 41052
+    Error: 该合约当前是集合竞价暂停
+  -
+    Code: 41052
+    Error: 该合约当前是连续交易暂停
+  -
+    Code: 41052
+    Error: 该合约当前是初始化后
+  -
+    Code: 41052
+    Error: 该合约当前是集合竞价撮合
+  -
+    Code: 41052
+    Error: 该合约当前是收市
+  -
+    Code: 41053
+    Error: 不能撤销手动或自动产生的强平单
+  -
+    Code: 41055
+    Error: 做市商标记错误
+  -
+    Code: 41056
+    Error: 双边报价指令要求两个单子
+  -
+    Code: 41057
+    Error: 双边报价指令必须为限价委托
+  -
+    Code: 41058
+    Error: 双边报价指令定单属性必须同时为无或GIS
+  -
+    Code: 41059
+    Error: 双边报价指令两条腿必须都是做市商
+  -
+    Code: 41060
+    Error: 双边报价指令两腿委托数量相等
+  -
+    Code: 41061
+    Error: 双边报价指令两腿合约不相同
+  -
+    Code: 41062
+    Error: 双边报价指令两腿必须一买一卖
+  -
+    Code: 41063
+    Error: 合约已经停牌
+  -
+    Code: 41064
+    Error: 期权必须是投机
+  -
+    Code: 41065
+    Error: 只有做市商可以下双边报价指令
+  -
+    Code: 41066
+    Error: 双边报价指令两腿定单类别必须为双边定单
+  -
+    Code: 41067
+    Error: 只允许一个撤单域
+  -
+    Code: 41068
+    Error: 批量定单两腿客户号不一致
+  -
+    Code: 41069
+    Error: 此套利合约不支持互换定单
+  -
+    Code: 41070
+    Error: 品种交易状态不存在
+  -
+    Code: 41071
+    Error: 套利各腿合约交易状态不一致
+  -
+    Code: 41072
+    Error: 双边报价指令两腿客户号不一致
+  -
+    Code: 41073
+    Error: 双边报价指令卖价必须大于买价
+  -
+    Code: 41074
+    Error: 无品种指令权限
+  -
+    Code: 41075
+    Error: 该品种不支持双边报价定单
+  -
+    Code: 41076
+    Error: 该品种只支持做市商下双边报价定单
+  -
+    Code: 41077
+    Error: 做市商在该品种无双边报价权限
+  -
+    Code: 41078
+    Error: 双边报价定单两腿定单类别不一致
+  -
+    Code: 41079
+    Error: 该品种不支持市价单
+  -
+    Code: 41080
+    Error: 双边定单两腿投保标志不一致
+  -
+    Code: 41081
+    Error: 该客户在该品种交易类型上没有套保资格
+  -
+    Code: 41082
+    Error: 该客户在该品种交易类型上不能投机开仓
+  -
+    Code: 41083
+    Error: 该实控组该合约不可交易
+  -
+    Code: 41084
+    Error: 该实控组该合约只可平仓
+  -
+    Code: 41085
+    Error: 本地报单号重复
+  -
+    Code: 41086
+    Error: 做市商保护期间不允许报单
+  -
+    Code: 41087
+    Error: 批量指令使用频率限制期间不允许报单
+  -
+    Code: 41088
+    Error: 做市商取消冻结失败，当前为非冻结状态
+  -
+    Code: 41089
+    Error: 重复触发批量双边报价使用频率限制
+  -
+    Code: 41090
+    Error: 做市商频率限制状态错误
+  -
+    Code: 41091
+    Error: 做市商保护冻结失败，重复触发冻结
+  -
+    Code: 41092
+    Error: 当前交易状态不允许触发做市商保护冻结
+  -
+    Code: 41094
+    Error: 批量双边单必须对同一品种或交易类型操作
+  -
+    Code: 41095
+    Error: 批量双边报价动作指令错误
+  -
+    Code: 41096
+    Error: 批量双边报价不支持单边报入
+  -
+    Code: 41097
+    Error: 会员风控账户号不存在
+  -
+    Code: 41098
+    Error: 可用额度不正确
+  -
+    Code: 41099
+    Error: 该风控账户该合约不可交易
+  -
+    Code: 41100
+    Error: 该风控账户该合约只可平仓
+  -
+    Code: 41101
+    Error: 批量双边定单合约号重复
+  -
+    Code: 41102
+    Error: 批量双边报价两腿操作不能都是无
+  -
+    Code: 41103
+    Error: 该品种不存在
+  -
+    Code: 41104
+    Error: 无品种GIS 权限
+  -
+    Code: 41105
+    Error: 做市商在该品种无批量双边报价权限
+  -
+    Code: 41106
+    Error: 无一键撤单权限
+  -
+    Code: 41107
+    Error: 系统未设置带保护市价单参数
+  -
+    Code: 41108
+    Error: 价格保护范围不在合理限制内
+  -
+    Code: 41109
+    Error: 批量双边报价域的对数不在合理范围
+  -
+    Code: 41110
+    Error: 批量双边报价域最大个数不存在
+  -
+    Code: 41111
+    Error: UDS合约不存在
+  -
+    Code: 41112
+    Error: UDS合约行情不存在
+  -
+    Code: 41113
+    Error: 定单类别与合约不符
+  -
+    Code: 41119
+    Error: 此类定单不允许修改
+  -
+    Code: 41120
+    Error: 已超过最大修改次数
+  -
+    Code: 41124
+    Error: 该品种不支持批量双边报价定单
+  -
+    Code: 41125
+    Error: 批量双边指令卖价必须大于买价
+  -
+    Code: 41126
+    Error: 该品种只支持做市商下批量双边报价定单
+  -
+    Code: 41127
+    Error: UDS各腿合约交易状态不一致
+  -
+    Code: 41128
+    Error: 交易编码检查不通过
+  -
+    Code: 41129
+    Error: 下单数量超过交易指令的最大最小手数
+  -
+    Code: 41130
+    Error: 本地报单号超过最大值
+  -
+    Code: 41131
+    Error: 期权套保业务未开启
+  -
+    Code: 41132
+    Error: 客户检查错误
+  -
+    Code: 51001
+    Error: 结算帐号对应的交易资金不存在
+  -
+    Code: 51002
+    Error: 套利合约不存在
+  -
+    Code: 51003
+    Error: 套利策略规则表里不存在此记录
+  -
+    Code: 51004
+    Error: 委托表没有系统号对应的记录
+  -
+    Code: 51005
+    Error: 委托单不存在
+  -
+    Code: 51006
+    Error: 合约行情不存在
+  -
+    Code: 51007
+    Error: 成交批次号对应的持仓明细不存在
+  -
+    Code: 51008
+    Error: 席位不存在
+  -
+    Code: 51009
+    Error: 席位会员关系不正确
+  -
+    Code: 51010
+    Error: 席位密码不正确
+  -
+    Code: 51011
+    Error: 席位已经登录
+  -
+    Code: 51012
+    Error: 席位已经登出
+  -
+    Code: 51013
+    Error: 席位没有登录
+  -
+    Code: 51014
+    Error: 控制模式改变失败
+  -
+    Code: 51015
+    Error: 市场状态改变失败
+  -
+    Code: 51016
+    Error: 用户不存在
+  -
+    Code: 51017
+    Error: 用户密码不正确
+  -
+    Code: 51018
+    Error: 用户已经登录
+  -
+    Code: 51019
+    Error: 用户已经登出
+  -
+    Code: 51020
+    Error: 用户没有登录
+  -
+    Code: 51021
+    Error: 不允许从当前状态直接转变到目的状态
+  -
+    Code: 51022
+    Error: 非超级登录不能禁用CA
+  -
+    Code: 51023
+    Error: 新密码长度不满足要求
+  -
+    Code: 51024
+    Error: 密码修改的差异度不够
+  -
+    Code: 51025
+    Error: 票号对应的资金已经正常入库
+  -
+    Code: 51026
+    Error: 出金资金不够
+  -
+    Code: 51027
+    Error: 场上不允许出金
+  -
+    Code: 51028
+    Error: 发送数据包失败
+  -
+    Code: 51029
+    Error: 查无记录
+  -
+    Code: 51030
+    Error: 初次登录修改初始密码，否下次不能登录
+  -
+    Code: 51031
+    Error: 初次登录没有修改初始密码，席位被冻结
+  -
+    Code: 51032
+    Error: 席位被冻结
+  -
+    Code: 51033
+    Error: 密码有效参数不存在
+  -
+    Code: 51034
+    Error: 登录失败有效参数不存在
+  -
+    Code: 51035
+    Error: 登录密码过期，联系系统管理员重置密码
+  -
+    Code: 51036
+    Error: 结算账户表中不存在对应的结算账户
+  -
+    Code: 51037
+    Error: 结算准备金最低余额表不存在相应的记录
+  -
+    Code: 51038
+    Error: 期权执行申请失败
+  -
+    Code: 51039
+    Error: 期权执行申请单不存在
+  -
+    Code: 51040
+    Error: 用户已经存在
+  -
+    Code: 51041
+    Error: 合约交易权限已经存在
+  -
+    Code: 51042
+    Error: 合约交易权限不存在
+  -
+    Code: 51043
+    Error: 席位交易权限已经存在
+  -
+    Code: 6004
+    Error: 4 席位交易权限不存在
+  -
+    Code: 51045
+    Error: 客户交易权限已经存在
+  -
+    Code: 51046
+    Error: 客户交易权限不存在
+  -
+    Code: 51047
+    Error: 交易权限不正确
+  -
+    Code: 51048
+    Error: 密码到期提示时间不存在
+  -
+    Code: 51050
+    Error: 操作类型错误
+  -
+    Code: 51051
+    Error: 交易所代码对应的交易所不存在
+  -
+    Code: 51052
+    Error: 没有客户持仓
+  -
+    Code: 51053
+    Error: 客户不存在
+  -
+    Code: 51054
+    Error: 不需要资金不够强平
+  -
+    Code: 51055
+    Error: 系统未处暂停状态，不能手动生成强平单
+  -
+    Code: 51056
+    Error: 本日已做过生成强平处理，是否再次生成
+  -
+    Code: 51057
+    Error: 本日还没强平
+  -
+    Code: 51058
+    Error: 同一个交易日不允许倒着时间切换状态
+  -
+    Code: 51060
+    Error: 会员客户检查不通过
+  -
+    Code: 51061
+    Error: 客户优惠组合持仓表无相应记录
+  -
+    Code: 51062
+    Error: 客户套利持仓表无相应记录
+  -
+    Code: 51063
+    Error: 组合优惠表不存在组合合约
+  -
+    Code: 51064
+    Error: 优惠组合比例表不存在组合合约
+  -
+    Code: 51065
+    Error: 行情席位不允许在交易后台修改密码
+  -
+    Code: 51066
+    Error: 当前是自动模式
+  -
+    Code: 51067
+    Error: 没有境外客户组限仓
+  -
+    Code: 51068
+    Error: 交易席位不允许在行情服务修改密码
+  -
+    Code: 51072
+    Error: 初次登录没有修改初始密码，席位被冻结
+  -
+    Code: 51073
+    Error: 用户被冻结
+  -
+    Code: 51076
+    Error: IP地址不正确
+  -
+    Code: 51077
+    Error: 资金不够
+  -
+    Code: 51078
+    Error: 席位信用额度不够
+  -
+    Code: 51079
+    Error: 交易编码无交易保证金
+  -
+    Code: 51080
+    Error: 数量不合理
+  -
+    Code: 51081
+    Error: 系统处于夜盘暂停，不能手动生成强平单
+  -
+    Code: 51082
+    Error: 踢除所有席位失败
+  -
+    Code: 51083
+    Error: 定单类别不是期权执行申请
+  -
+    Code: 51084
+    Error: 组合状态必须是组合或解锁
+  -
+    Code: 51085
+    Error: 优惠组合持仓量不足
+  -
+    Code: 51086
+    Error: 组合合约两腿所属品种的交易状态不一致
+  -
+    Code: 51087
+    Error: 单腿持仓不足
+  -
+    Code: 51088
+    Error: 只允许一个数据域
+  -
+    Code: 51089
+    Error: 超出预留范围
+  -
+    Code: 51090
+    Error: 实控组权限已经存在
+  -
+    Code: 51091
+    Error: 实控组权限不存在
+  -
+    Code: 51092
+    Error: 会员持仓不存在
+  -
+    Code: 51093
+    Error: 单腿持仓记录不存在
+  -
+    Code: 51094
+    Error: 批次号记录不存在
+  -
+    Code: 51095
+    Error: 可用风控账户组额度不足
+  -
+    Code: 51096
+    Error: 分会员检查不通过
+  -
+    Code: 51097
+    Error: 撮合返回成交号顺序有错误
+  -
+    Code: 51098
+    Error: 会员对应的风控账户额度不存在
+  -
+    Code: 51099
+    Error: 改单价格或数量均未发生变化
+  -
+    Code: 51100
+    Error: 修改数量小于等于已成交数量
+  -
+    Code: 51101
+    Error: 不能修改强平单
+  -
+    Code: 51104
+    Error: 风控账户组权限已经存在
+  -
+    Code: 51105
+    Error: 风控账户组权限不存在
+  -
+    Code: 51106
+    Error: 批量双边报价所有子域全部错误
+  -
+    Code: 51107
+    Error: 风控账户组额度不存在
+  -
+    Code: 51108
+    Error: 不能修改强平修改的委托
+  -
+    Code: 51070
+    Error: 品种控制模式改变失败
+  -
+    Code: 51071
+    Error: 品种控制模式错误
+  -
+    Code: 52001
+    Error: 合约状态不存在
+  -
+    Code: 52002
+    Error: 市场状态不存在
+  -
+    Code: 52003
+    Error: 熔断合约状态不存在
+  -
+    Code: 52004
+    Error: 品种状态改变失败
+  -
+    Code: 52005
+    Error: 合约状态改变失败
+  -
+    Code: 52006
+    Error: 风控账户额度修改值无效
+  -
+    Code: 52007
+    Error: 品种状态查询失败
+  -
+    Code: 52008
+    Error: 品种状态不存在
+  -
+    Code: 52010
+    Error: 品种不支持开放式集合竞价
+  -
+    Code: 52011
+    Error: 当前标的期货状态为暂停不允许此操作
+  -
+    Code: 52012
+    Error: 新密码不存在数字
+  -
+    Code: 52013
+    Error: 新密码不存在英文字符
+  -
+    Code: 52014
+    Error: 新密码不存在大写字母
+  -
+    Code: 52015
+    Error: 新密码不存在特殊字符
+  -
+    Code: 52016
+    Error: 品种控制模式查询失败
+  -
+    Code: 52017
+    Error: 网关类型不正确
+  -
+    Code: 52018
+    Error: 正在进行强平处理
+  -
+    Code: 52019
+    Error: 不能修改强平单顺序
+  -
+    Code: 52020
+    Error: 正在生成强平单
+  -
+    Code: 52021
+    Error: 非交易日品种
+  -
+    Code: 52025
+    Error: 席位登录超出频率限制
+  -
+    Code: 52026
+    Error: 当前标的期货状态为初始化后不允许此操作
+  -
+    Code: 52028
+    Error: 规则生成强平单已经报入，不允许再次强平
+  -
+    Code: 52029
+    Error: 申请已经存在，不允许再次申请
+  -
+    Code: 52030
+    Error: 申请不存在，不允许复核
+  -
+    Code: 52031
+    Error: 复核已经存在，不允许再次复核
+  -
+    Code: 52032
+    Error: 复核请求参数不正确
+  -
+    Code: 52033
+    Error: 不允许使用相同用户进行复核
+  -
+    Code: 52034
+    Error: 当前交易日已强平过，无法再次自动强平
+  -
+    Code: 52035
+    Error: 未满足所有合约处于交易暂停条件
+  -
+    Code: 52036
+    Error: 其他原因
+  -
+    Code: 52037
+    Error: 正在生成强平单，不允许再次强平
+  -
+    Code: 61001
+    Error: 发送数据包失败
+  -
+    Code: 61002
+    Error: 查无记录
+  -
+    Code: 61003
+    Error: 套利策略规则表里不存在此记录
+  -
+    Code: 61004
+    Error: 结算帐号对应的交易资金不存在
+  -
+    Code: 61006
+    Error: 查询开始序列号应小于结束序列号
+  -
+    Code: 61007
+    Error: 查询序列号超过限制范围
+  -
+    Code: 61008
+    Error: 查询次数过多
+  -
+    Code: 61009
+    Error: 没有做市商保护资格
+  -
+    Code: 61010
+    Error: 该品种全市场做市商保护服务未开启
+  -
+    Code: 61011
+    Error: 合约行情不存在
+  -
+    Code: 61012
+    Error: 此会员无结算帐号
+  -
+    Code: 61013
+    Error: 合约状态不存在
+  -
+    Code: 61014
+    Error: UDS合约交易申请报入量超过上限
+  -
+    Code: 61015
+    Error: 当前市场状态未开启
+  -
+    Code: 61016
+    Error: 会员客户检查不通过
+  -
+    Code: 61017
+    Error: 套利策略不存在
+  -
+    Code: 61018
+    Error: UDS策略内各腿合约号不可为空
+  -
+    Code: 61019
+    Error: UDS策略不允许为期货套利策略
+  -
+    Code: 61020
+    Error: 合约不存在
+  -
+    Code: 61021
+    Error: UDS申请的腿数超过策略支持的腿数
+  -
+    Code: 61022
+    Error: 重复的UDS 合约交易申请
+  -
+    Code: 71001
+    Error: 会员是自营
+  -
+    Code: 71002
+    Error: 开仓超过会员自营限仓
+  -
+    Code: 71003
+    Error: 会员是经纪
+  -
+    Code: 71004
+    Error: 开仓超过会员代理限仓
+  -
+    Code: 71005
+    Error: 开仓超过会员综合限仓
+  -
+    Code: 71006
+    Error: 开仓数量超过客户限制
+  -
+    Code: 71007
+    Error: 平仓数量超过可平数量
+  -
+    Code: 71008
+    Error: 客户无持仓
+  -
+    Code: 71009
+    Error: 客户剩余保值额度不足
+  -
+    Code: 71010
+    Error: 客户没有保值额度
+  -
+    Code: 71011
+    Error: 保值额度不能为负数
+  -
+    Code: 71012
+    Error: 流水号重复，本次修改操作已执行
+  -
+    Code: 71013
+    Error: 无此客户保值额度信息，操作失败
+  -
+    Code: 71014
+    Error: 客户有未成交套保委托，套保额度不能删除
+  -
+    Code: 71015
+    Error: 无此操作类型
+  -
+    Code: 71016
+    Error: 该客户有剩余额度，套保额度不能审批
+  -
+    Code: 71017
+    Error: 客户有未成交套保委托，套保额度不能审批
+  -
+    Code: 71018
+    Error: 剩余保值额度为0 ，不能删除
+  -
+    Code: 71021
+    Error: 会员超仓，不可开仓
+  -
+    Code: 71022
+    Error: 个人客户不能在交割月的合约上开投机仓
+  -
+    Code: 71023
+    Error: 开仓数量超过实控组投机限制
+  -
+    Code: 71024
+    Error: 开仓数量超过实控组套保限制
+  -
+    Code: 71025
+    Error: 开仓数量超过实控组综合限制
+  -
+    Code: 71026
+    Error: 无此实控关系账户
+  -
+    Code: 71027
+    Error: 开仓超过当日客户在合约系列上开仓限额
+  -
+    Code: 71028
+    Error: 开仓超过当日客户在品种上开仓限额
+  -
+    Code: 71029
+    Error: 开仓超过当日实控组在合约系列上开仓限额
+  -
+    Code: 71030
+    Error: 开仓超过当日实控组在品种上开仓限额
+  -
+    Code: 71031
+    Error: 开仓数量超过境外客户组综合限制
+  -
+    Code: 71032
+    Error: 无此境外客户组
+  -
+    Code: 71033
+    Error: 开仓数量超过客户合并限仓
+  -
+    Code: 71034
+    Error: 开仓数量超过实控组合并限仓投机限制
+  -
+    Code: 71035
+    Error: 开仓数量超过实控组合并限仓套保限制
+  -
+    Code: 71036
+    Error: 开仓数量超过实控组合并限仓综合限制
+  -
+    Code: 71037
+    Error: 合约不存在
+  -
+    Code: 71038
+    Error: 合约对应交割月错误
+  -
+    Code: 71039
+    Error: 品种限仓模式错误
+  -
+    Code: 72001
+    Error: 本撮合主机不支持该合约
+  -
+    Code: 72002
+    Error: 基本定单不允许多个定单
+  -
+    Code: 72003
+    Error: 无此会员
+  -
+    Code: 72004
+    Error: 无此客户
+  -
+    Code: 72005
+    Error: 本交易状态不接受该类定单
+  -
+    Code: 72006
+    Error: 本交易状态不允许撤销定单
+  -
+    Code: 72007
+    Error: 交易状态错误，暂停服务
+  -
+    Code: 72008
+    Error: 本地报单号重复
+  -
+    Code: 72009
+    Error: 套利定单非法
+  -
+    Code: 72010
+    Error: 强平单数量非法
+  -
+    Code: 72011
+    Error: 非法报文
+  -
+    Code: 72012
+    Error: 本撮合组本交易状态下，不允许撤销定单
+  -
+    Code: 72013
+    Error: 该交易编码不是做市商
+  -
+    Code: 72014
+    Error: 批量撤单请求，没有需要撤的定单
+  -
+    Code: 72015
+    Error: 本撮合组批量撤单结束
+  -
+    Code: 72016
+    Error: 合约当前无最优价
+  -
+    Code: 73001
+    Error: 定单状态已为撤销
+  -
+    Code: 73002
+    Error: 定单被系统撤销
+  -
+    Code: 73003
+    Error: 无此撤销定单
+  -
+    Code: 73004
+    Error: 修改定单无效
+  -
+    Code: 73005
+    Error: 修改定单数量非法
+  -
+    Code: 73006
+    Error: 修改定单价格失败，卖价需大于买价
+  -
+    Code: 80990
+    Error: 初始化数据错误
+  -
+    Code: 80996
+    Error: 内存数据库剩余空间不足
+  -
+    Code: 80997
+    Error: 系统运行超出设计范围
+  -
+    Code: 80998
+    Error: 业务数据出错
+  -
+    Code: 80999
+    Error: 内存数据库出错
+  -
+    Code: 81000
+    Error: 行情订阅请求席位不存在
+  -
+    Code: 81001
+    Error: 行情订阅请求参数不正确
+  -
+    Code: 81002
+    Error: 席位没有行情订阅权限
+  -
+    Code: 81067
+    Error: 此席位类型不是Level2 行情 席位
+  -
+    Code: 91000
+    Error: 无应答
+  -
+    Code: 91001
+    Error: 请求数据错误
+  -
+    Code: 91002
+    Error: 没有定义的功能
+  -
+    Code: 91003
+    Error: 无后续结果
+  -
+    Code: 91004
+    Error: 转发失败
+  -
+    Code: 91005
+    Error: 接收失败
+  -
+    Code: 91006
+    Error: 应答数据错误
+  -
+    Code: 91008
+    Error: 回应失败
+  -
+    Code: 91009
+    Error: FTCP域丢失
+  -
+    Code: 91010
+    Error: 系统级错误
+  -
+    Code: 91011
+    Error: CA认证错误
+  -
+    Code: 91020
+    Error: 90000-90020 系统错误占用
+  -
+    Code: 111000
+    Error: 做市商保护资格检查不通过
+  -
+    Code: 111001
+    Error: 参数设置未变化
+  -
+    Code: 111002
+    Error: 做市商取消冻结失败，当前为非冻结状态
+  -
+    Code: 111003
+    Error: 做市商操作指令不存在
+  -
+    Code: 111004
+    Error: 启用成交/delta 量保护必须填写是 否
+  -
+    Code: 111005
+    Error: 该品种保护服务未开启
+  -
+    Code: 111006
+    Error: 交易所成交量保护服务未开启
+  -
+    Code: 111007
+    Error: 交易所delta 量保护服务未开启
+  -
+    Code: 111008
+    Error: 成交量保护阈值下限检查不通过
+  -
+    Code: 111009
+    Error: delta量保护阈值下限检查不通过
+  -
+    Code: 111010
+    Error: 冻结时间片范围检查不通过
+  -
+    Code: 111011
+    Error: 全市场未开启，不允许报入指令
+  -
+    Code: 102001
+    Error: 合约不是询价应价合约
+  -
+    Code: 102002
+    Error: 不满足询价间隔
+  -
+    Code: 102003
+    Error: 此RFQ 已处理过
+  -
+    Code: 102004
+    Error: 场上有合理报价，不能询价
+  -
+    Code: 102005
+    Error: 合约交易状态不对，不可询价
+  -
+    Code: 102006
+    Error: 本合约做市商不能自询价
+  -
+    Code: 102007
+    Error: 交易系统当前不允许询价
+  -
+    Code: 102009
+    Error: 期权或标的期货合约达到停板价格不允许询价
+  -
+    Code: 102010
+    Error: 该时间段不允许询价
+  -
+    Code: 102011
+    Error: 合约交易权限检查，合约不可询价
+  -
+    Code: 102012
+    Error: 当前询价次数检查不通过
+  -
+    Code: 131010
+    Error: 写入流水文件失败
+  -
+    Code: 131011
+    Error: 读取流水文件失败
+  -
+    Code: 141000
+    Error: 请求的网关类型不存在
+  -
+    Code: 141001
+    Error: 非管理API 无法发出管理请求
+  -
+    Code: 141002
+    Error: 处理查询网关请求时未找到IP
+  -
+    Code: 141003
+    Error: 查询请求中IP 不合法
+  -
+    Code: 151000
+    Error: 输入数据范围不合法

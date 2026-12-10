@@ -1,0 +1,568 @@
+Error:
+  -
+    Code: 0
+    Error: NoError
+  -
+    Code: 1
+    Error: No Position To Close
+  -
+    Code: 2
+    Error: No Money To Open
+  -
+    Code: 3
+    Error: System Not Ready
+  -
+    Code: 4
+    Error: Invalid Instrument
+  -
+    Code: 5
+    Error: Invalid Account
+  -
+    Code: 6
+    Error: Order Field Error
+  -
+    Code: 7
+    Error: Memory Exceed
+  -
+    Code: 8
+    Error: No Trading Code In Exchange
+  -
+    Code: 9
+    Error: Can Not Send To Exchange
+  -
+    Code: 10
+    Error: No Trading Right
+  -
+    Code: 11
+    Error: Invalid Order Volume
+  -
+    Code: 12
+    Error: Invalid Client APP
+  -
+    Code: 13
+    Error: Position Limit Exceed
+  -
+    Code: 14
+    Error: Trade Volume Exceed
+  -
+    Code: 15
+    Error: Order Cancel LimitExceed
+  -
+    Code: 16
+    Error: Order Open Limit Exceed
+  -
+    Code: 17
+    Error: Invalid ConnectionID
+  -
+    Code: 18
+    Error: Already Logined
+  -
+    Code: 19
+    Error: Password Error
+  -
+    Code: 20
+    Error: Too Many Requests
+  -
+    Code: 21
+    Error: Invalid Username
+  -
+    Code: 22
+    Error: Username Mismatch
+  -
+    Code: 23
+    Error: Old Password Mismatch
+  -
+    Code: 24
+    Error: Insert Order Too Fast
+  -
+    Code: 25
+    Error: Possible Self Trade
+  -
+    Code: 26
+    Error: No Admin Right
+  -
+    Code: 27
+    Error: Invalid Address
+  -
+    Code: 28
+    Error: Order Type Not Supported
+  -
+    Code: 29
+    Error: Cancel Order Field Error
+  -
+    Code: 30
+    Error: Invalid Exchange
+  -
+    Code: 31
+    Error: Order Not Found
+  -
+    Code: 32
+    Error: Order Not Belong To Account
+  -
+    Code: 33
+    Error: Order Finished
+  -
+    Code: 34
+    Error: Only Limit Order Can Be Canceled
+  -
+    Code: 35
+    Error: Client Report Error
+  -
+    Code: 36
+    Error: Too Many Orders
+  -
+    Code: 37
+    Error: Instrument Can Not Trade
+  -
+    Code: 38
+    Error: YD Order Flag Not Supported
+  -
+    Code: 39
+    Error: Not Option Instrument
+  -
+    Code: 40
+    Error: Price Out Of Limit
+  -
+    Code: 41
+    Error: Cross Price In Quote
+  -
+    Code: 42
+    Error: Quote Field Error
+  -
+    Code: 43
+    Error: Quote Volume Error
+  -
+    Code: 44
+    Error: Quote Not Found
+  -
+    Code: 45
+    Error: Cancel Quote Field Error
+  -
+    Code: 46
+    Error: Quote Not Belong To Account
+  -
+    Code: 47
+    Error: Quote Finished
+  -
+    Code: 48
+    Error: Quote Not Supported
+  -
+    Code: 49
+    Error: Can not Cancel Quote Derived Order
+  -
+    Code: 500
+    Error: Can not Send
+  -
+    Code: 501
+    Error: Too Many In Multi Orders
+  -
+    Code: 1000
+    Error: Exchange Report Error
+  -
+    Code: 1001
+    Error: 失败
+  -
+    Code: 1040
+    Error: 不能从该前置登录系统请求私有流数量过多
+  -
+    Code: 1150
+    Error: 指定会员委托单撤销成功
+  -
+    Code: 1215
+    Error: 不可以参与指定品种的交易
+  -
+    Code: 1236
+    Error: 贵公司持仓已经超过交易所规定最大持仓限制
+  -
+    Code: 1237
+    Error: 客户持仓超限
+  -
+    Code: 1251
+    Error: 现在是协议平仓时间 您的公司不在协议平仓之列
+  -
+    Code: 1254
+    Error: 没有查询到对应记录
+  -
+    Code: 1255
+    Error: 请求数量错误
+  -
+    Code: 1256
+    Error: 目前不支持这样的组合确认方式
+  -
+    Code: 1258
+    Error: 期权放弃必须在期权最后交易日
+  -
+    Code: 1259
+    Error: 没有指定的报价请求
+  -
+    Code: 1261
+    Error: 没有该合约的做市商
+  -
+    Code: 1262
+    Error: 交易员挂起
+  -
+    Code: 1263
+    Error: 不是指定合约的做市商
+  -
+    Code: 1264
+    Error: 报价响应价格中买卖价格错误
+  -
+    Code: 1265
+    Error: 请求数量超过实际允许数量
+  -
+    Code: 1266
+    Error: 请求合约存在有效报价请求
+  -
+    Code: 1301
+    Error: 组合定单方式不正确
+  -
+    Code: 1302
+    Error: 组合定单限制方式不正确
+  -
+    Code: 1303
+    Error: 没有这样的组合方式
+  -
+    Code: 1304
+    Error: SPD 组合定单错误
+  -
+    Code: 1305
+    Error: IPS 组合定单错误
+  -
+    Code: 1306
+    Error: BUL 组合定单错误
+  -
+    Code: 1307
+    Error: BER 组合定单错误
+  -
+    Code: 1308
+    Error: BLT 组合定单错误
+  -
+    Code: 1309
+    Error: BRT 组合定单错误
+  -
+    Code: 1310
+    Error: STD 组合定单错误
+  -
+    Code: 1311
+    Error: STG 组合定单错误
+  -
+    Code: 1312
+    Error: 限价单价格不能为 0 或负数
+  -
+    Code: 1313
+    Error: 止损定单价格不能是可成交的价格
+  -
+    Code: 1314
+    Error: 市价单价格必须是 0
+  -
+    Code: 1315
+    Error: 系统内存表已满
+  -
+    Code: 1316
+    Error: 该客户没有在你公司处登记
+  -
+    Code: 1317
+    Error: 该客户目前不可以进行交易
+  -
+    Code: 1318
+    Error: 指定的交易品种不进行开盘竟价
+  -
+    Code: 1319
+    Error: 委托定单限制域不正确
+  -
+    Code: 1320
+    Error: 定单类型不正确
+  -
+    Code: 1321
+    Error: 定单有效日期不正确
+  -
+    Code: 1322
+    Error: 套期保值标志不正确
+  -
+    Code: 1323
+    Error: 会员没有相应的买卖权限
+  -
+    Code: 1324
+    Error: 该客户没有相应的买卖权限
+  -
+    Code: 1327
+    Error: 委托单修改 定义错误
+  -
+    Code: 1329
+    Error: 委托定单价格超过停板
+  -
+    Code: 1330
+    Error: 报单请求数超过最大值
+  -
+    Code: 1341
+    Error: 集合竟价期间不允许的订单类型
+  -
+    Code: 1342
+    Error: 不支持期货 FOK 定单
+  -
+    Code: 1354
+    Error: 不支持无限制期权组合定单
+  -
+    Code: 1364
+    Error: 目前不允许长期有效定单
+  -
+    Code: 1410
+    Error: 单方无报价时不接受期货组合定单
+  -
+    Code: 1602
+    Error: 现在不是交易时间
+  -
+    Code: 1604
+    Error: 非法交易商品代码
+  -
+    Code: 1608
+    Error: 非法会员公司代码
+  -
+    Code: 1610
+    Error: 非法交易员代码
+  -
+    Code: 1635
+    Error: 现在不能输入市价委托单
+  -
+    Code: 1638
+    Error: 委托单价格不是最小变动价位的整数倍
+  -
+    Code: 1640
+    Error: 非法买卖标志
+  -
+    Code: 1641
+    Error: 指定商品现在不能进行交易
+  -
+    Code: 1642
+    Error: 买卖数量不能为零或负数
+  -
+    Code: 1643
+    Error: 非法开平仓标志
+  -
+    Code: 1644
+    Error: 请求数量不是整数倍
+  -
+    Code: 1645
+    Error: 请求合约不是期权
+  -
+    Code: 1646
+    Error: 平仓数量超过持仓量
+  -
+    Code: 1647
+    Error: 闭市期权申请只能在最后交易日
+  -
+    Code: 1669
+    Error: 交易系统不能服务所发请求
+  -
+    Code: 1670
+    Error: 没有访问权限
+  -
+    Code: 1672
+    Error: 你所属会员公司已被挂起
+  -
+    Code: 1673
+    Error: 非法登录请求
+  -
+    Code: 1674
+    Error: 交易员密码错误
+  -
+    Code: 1675
+    Error: 你不能从该工作站登录系统
+  -
+    Code: 1679
+    Error: 所撤委托单没有找到
+  -
+    Code: 1681
+    Error: 非法客户代码
+  -
+    Code: 1691
+    Error: 该会员公司保证金不足
+  -
+    Code: 1700
+    Error: 委托数量不符合最小开仓数量限制
+  -
+    Code: 1707
+    Error: 指定商品不在本交易节交易
+  -
+    Code: 1708
+    Error: 买卖数量超过交易所最大单量限制
+  -
+    Code: 1710
+    Error: 该委托单已经撤销
+  -
+    Code: 1711
+    Error: 该委托单已经成交
+  -
+    Code: 1712
+    Error: 该委托单为强行平仓单，不可撤销
+  -
+    Code: 1750
+    Error: 指定价格超过商品价幅波动上限
+  -
+    Code: 1751
+    Error: 指定价格超过商品价幅波动下限
+  -
+    Code: 1755
+    Error: 自然人客户交割月不能开新仓
+  -
+    Code: 1790
+    Error: 没有相应的保值申请，不能输入保值单
+  -
+    Code: 1850
+    Error: 委托数量不符合下单基数限制
+  -
+    Code: 1851
+    Error: 超过交易限额
+  -
+    Code: 1901
+    Error: 客户持仓超限
+  -
+    Code: 3001
+    Error: 报文类型错误或不可识别
+  -
+    Code: 3002
+    Error: 报文正文类型错误或系统不支持
+  -
+    Code: 3003
+    Error: 报文完整性错误（报文实际正文长度不等于报头中的正文长度）
+  -
+    Code: 3004
+    Error: 报文链代码错误
+  -
+    Code: 3005
+    Error: 版本错误
+  -
+    Code: 3006
+    Error: 域个数错误
+  -
+    Code: 3007
+    Error: 数据流登录模式不正确
+  -
+    Code: 3009
+    Error: 最新本地委托单号必须大于已下成功本地委托单号
+  -
+    Code: 3010
+    Error: 没有新成交合约
+  -
+    Code: 3021
+    Error: 参数有误
+  -
+    Code: 3022
+    Error: 不在登录状态，不能发送数据
+  -
+    Code: 3023
+    Error: 协商密钥验证失败
+  -
+    Code: 3024
+    Error: 太过频繁的查询
+  -
+    Code: 3025
+    Error: 重复登录
+  -
+    Code: 3026
+    Error: 强制登出
+  -
+    Code: 4001
+    Error: 还没有打开信道，不能登录
+  -
+    Code: 4002
+    Error: 发送链路密钥协商请求失败
+  -
+    Code: 4003
+    Error: 链路密钥协商应答超时
+  -
+    Code: 4004
+    Error: 发送登录请求失败
+  -
+    Code: 4005
+    Error: 登录应答超时
+  -
+    Code: 4006
+    Error: 此数据流不在登录状态，不能退出登录
+  -
+    Code: 4007
+    Error: 发送退出登录请求失败
+  -
+    Code: 4008
+    Error: 退出登录应答超时
+  -
+    Code: 4009
+    Error: 不在登录状态，不能发送数据
+  -
+    Code: 4010
+    Error: FTD报文出错
+  -
+    Code: 4011
+    Error: 接收数据错误
+  -
+    Code: 4014
+    Error: FTD报文格式出现错误
+  -
+    Code: 4015
+    Error: 无法识别的数据包，可能是API 版本过低
+  -
+    Code: 4016
+    Error: 数据发送错误
+  -
+    Code: 4017
+    Error: 发送心跳失败
+  -
+    Code: 4018
+    Error: 数据流标识错误
+  -
+    Code: 4019
+    Error: 不能重复登录
+  -
+    Code: 4020
+    Error: 交易员编码不存在
+  -
+    Code: 4021
+    Error: 交易员编码前后不一致
+  -
+    Code: 5001
+    Error: 登录协议版本号错误
+  -
+    Code: 5003
+    Error: UDP端口打开失败
+  -
+    Code: 5004
+    Error: UDP接收线程启动失败
+  -
+    Code: 4000
+    Error: 参数有误
+  -
+    Code: 4022
+    Error: 协商密钥验证失败
+  -
+    Code: 4023
+    Error: 还没链路协商
+  -
+    Code: 4024
+    Error: 数据包PID 错误
+  -
+    Code: 4025
+    Error: 数据包为空
+  -
+    Code: 4026
+    Error: 数据包关键内容有误
+  -
+    Code: 4027
+    Error: 回调中不能调用
+  -
+    Code: 4028
+    Error: 太过频繁的查询
+  -
+    Code: 4029
+    Error: 非法调用
+  -
+    Code: 4035
+    Error: 连接交易所前置失败
+  -
+    Code: 4036
+    Error: 连接驱动线程启动失败
+  -
+    Code: 4037
+    Error: 数据包写缓冲失败
+  -
+    Code: 4051
+    Error: 协商密钥生成错误
