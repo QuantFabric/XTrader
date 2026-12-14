@@ -213,6 +213,7 @@ void YDTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& req)
     std::string OrderRef = fmt::format("{}", inputOrder.OrderRef);
     const auto Key = XTrader::MakeAccountTickerKey(m_YDAccount->AccountID, Instrument->InstrumentID);
     Message::TOrderStatus OrderStatus;
+    memset(&OrderStatus, 0, sizeof(OrderStatus));
     {
         OrderStatus.BusinessType = m_XTraderConfig.BusinessType;
         strncpy(OrderStatus.Product, m_XTraderConfig.Product.c_str(), sizeof(OrderStatus.Product));
@@ -698,6 +699,18 @@ void YDTradeGateWay::notifyFinishInit(void)
         {
             FMTLOG(fmtlog::ERR, "YDTrader::notifyFinishInit getInstrumentByID failed, Exchange:{} Account:{} Ticker:{}",
                     ExchangeID, m_YDAccount->AccountID, Ticker);
+            Message::PackMessage message;
+            memset(&message, 0, sizeof(message));
+            message.MessageType = Message::EMessageType::EEventLog;
+            message.EventLog.Level = Message::EEventLogLevel::EERROR;
+            strncpy(message.EventLog.Product, m_XTraderConfig.Product.c_str(), sizeof(message.EventLog.Product));
+            strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
+            strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
+            strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
+            XTrader::FormatToFixedBuffer(message.EventLog.Event, "YDTrader::notifyFinishInit getInstrumentByID failed, Exchange:{} Account:{} Ticker:{}",
+                            ExchangeID, m_XTraderConfig.Account, Ticker);
+            strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+            while(!m_ReportMessageQueue.Push(message));
         }
     }
     FMTLOG(fmtlog::INF, "YDTrader::notifyFinishInit YDInstruments:{}", m_YDInstrumentMap.size());
@@ -899,6 +912,7 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
         if(!XTrader::ReadParallelMapEntry(m_OrderStatusMap, OrderRef, ExistingOrderStatus))
         {
             Message::TOrderStatus OrderStatus{};
+            memset(&OrderStatus, 0, sizeof(OrderStatus));
             OrderStatus.BusinessType = m_XTraderConfig.BusinessType;
             strncpy(OrderStatus.Product, m_XTraderConfig.Product.c_str(), sizeof(OrderStatus.Product));
             strncpy(OrderStatus.Broker, m_XTraderConfig.Broker.c_str(), sizeof(OrderStatus.Broker));
@@ -955,6 +969,7 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
     const auto Key = XTrader::MakeAccountTickerKey(Account, Ticker);
     const int orderSide = OrderSide(pOrder->Direction, pOrder->OffsetFlag, Key);
     Message::TOrderStatus OrderStatus{};
+    memset(&OrderStatus, 0, sizeof(OrderStatus));
     bool exchangeAckDue = false;
     bool found = XTrader::ModifyParallelMapEntry(
         m_OrderStatusMap, OrderRef,
