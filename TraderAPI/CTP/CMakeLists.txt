@@ -13,6 +13,7 @@ SET(TradeGateWay_Version ${PROJECT_NAME}_${AppVersion})
 #SET(CMAKE_BUILD_TYPE "Debug")
 SET(CMAKE_BUILD_TYPE "RelWithDebInfo")
 set(CMAKE_CXX_STANDARD 17)
+add_compile_options(-fno-gnu-unique)
 
 add_definitions(-DFMT_HEADER_ONLY)
 add_definitions(-DFMTLOG_HEADER_ONLY)
