@@ -1,13 +1,14 @@
 #ifndef TRADEGATEWAY_HPP
 #define TRADEGATEWAY_HPP
+#include "TimeUtil.hpp"
 
 #include <string>
 #include <fmt/core.h>
 #include "AccountTickerKey.hpp"
-#include "LockFreeQueue.hpp"
+#include "PerfUtil.hpp"
 #include "PackMessage.hpp"
 #include "FMTLogger.hpp"
-#include "YMLConfig.hpp"
+#include "ConfigUtil.hpp"
 #include "phmap.h"
 #include "SafeUtils.hpp"
 #include <shared_mutex>
@@ -38,12 +39,12 @@ public:
     virtual void UpdatePosition(const Message::TOrderStatus& OrderStatus, Message::TAccountPosition& Position) = 0;
     virtual void UpdateFund(const Message::TOrderStatus& OrderStatus, Message::TAccountFund& Fund) = 0;
 public:
-    void SetTraderConfig(const Utils::XTraderConfig& config)
+    void SetTraderConfig(const ConfigUtil::XTraderConfig& config)
     {
         m_XTraderConfig = config;
         LoadAPIConfig();
         std::string errorString;
-        bool ok = Utils::LoadTickerList(m_XTraderConfig.TickerListPath.c_str(), m_TickerPropertyList, errorString);
+        bool ok = ConfigUtil::LoadTickerList(m_XTraderConfig.TickerListPath.c_str(), m_TickerPropertyList, errorString);
         if(ok)
         {
             FMTLOG(fmtlog::INF, "TradeGateWay Account:{} LoadTickerList {} successed", m_XTraderConfig.Account, m_XTraderConfig.TickerListPath);
@@ -199,7 +200,7 @@ public:
 protected:
     void UpdateOrderStatus(Message::TOrderStatus& OrderStatus)
     {
-        strncpy(OrderStatus.UpdateTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.UpdateTime));
+        strncpy(OrderStatus.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.UpdateTime));
         Message::PackMessage message;
         memset(&message, 0, sizeof(message));
         message.MessageType = Message::EMessageType::EOrderStatus;
@@ -220,10 +221,10 @@ protected:
     
     virtual void OnExchangeACK(const Message::TOrderStatus& OrderStatus)
     {
-        long send = Utils::getTimeStampUs(OrderStatus.SendTime + 11);
-        long insert = Utils::getTimeStampUs(OrderStatus.InsertTime + 11);
-        long broker = Utils::getTimeStampUs(OrderStatus.BrokerACKTime + 11);
-        long end = Utils::getTimeStampUs(OrderStatus.ExchangeACKTime + 11);
+        long send = TimeUtil::GetTimeStampUs(OrderStatus.SendTime + 11);
+        long insert = TimeUtil::GetTimeStampUs(OrderStatus.InsertTime + 11);
+        long broker = TimeUtil::GetTimeStampUs(OrderStatus.BrokerACKTime + 11);
+        long end = TimeUtil::GetTimeStampUs(OrderStatus.ExchangeACKTime + 11);
         FMTLOG(fmtlog::INF, "TraderGateWay::OnExchangeACK OrderRef:{}, OrderLocalID:{}, TraderLatency:{}, BrokerLatency:{}, ExchangeLatency:{}",
                 OrderStatus.OrderRef, OrderStatus.OrderLocalID, insert - send, broker - insert, end - insert);
     }
@@ -246,15 +247,15 @@ protected:
 
     int32_t FutureOrderRef(int32_t EngineID, int32_t SeqID)
     {
-        int32_t orderID = (uint64_t(Utils::getTimeSec() + 8 * 3600 - 17 * 3600) % 86400) * 10000 + SeqID;
+        int32_t orderID = (uint64_t(TimeUtil::GetTimeSec() + 8 * 3600 - 17 * 3600) % 86400) * 10000 + SeqID;
         return orderID;
     }
 public:
-    Utils::LockFreeQueue<Message::PackMessage> m_ReportMessageQueue;
+    PerfUtil::LockFreeQueue<Message::PackMessage> m_ReportMessageQueue;
 protected:
     Message::ELoginStatus m_ConnectedStatus;
-    std::vector<Utils::TickerProperty> m_TickerPropertyList;
-    Utils::XTraderConfig m_XTraderConfig;
+    std::vector<ConfigUtil::TickerProperty> m_TickerPropertyList;
+    ConfigUtil::XTraderConfig m_XTraderConfig;
     phmap::flat_hash_map<std::string, std::string> m_TickerExchangeMap;
 
     typedef phmap::parallel_flat_hash_map<XTrader::AccountTickerKey, Message::TAccountPosition,

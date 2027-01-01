@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "Util.hpp"
-#include "YMLConfig.hpp"
+#include "ConfigUtil.hpp"
 #include "FMTLogger.hpp"
 #include "PackMessage.hpp"
 #include "StockTradeGateWay.hpp"

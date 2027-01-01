@@ -1,3 +1,7 @@
+#include "TimeUtil.hpp"
+
+#include "StringUtil.hpp"
+
 #include "REMTradeGateWay.h"
 #include "XPluginEngine.hpp"
 
@@ -25,31 +29,31 @@ REMTradeGateWay::~REMTradeGateWay()
 void REMTradeGateWay::LoadAPIConfig()
 {
     std::string errorString;
-    bool ok = Utils::LoadREMConfig(m_XTraderConfig.TraderAPIConfig.c_str(), m_REMConfig, errorString);
+    bool ok = ConfigUtil::LoadREMTraderConfig(m_XTraderConfig.TraderAPIConfig.c_str(), m_REMConfig, errorString);
     if(ok)
     {
         m_APISoPath = m_REMConfig.EESTraderLibPath + "/" + EES_TRADER_DLL_NAME;
-        FMTLOG(fmtlog::INF, "REMTrader::LoadAPIConfig InvestorID:{} LoadREMConfig successed", m_XTraderConfig.Account);
-        FMTLOG(fmtlog::INF, "LoadREMConfig TradeServerIP:{} TradeServerPort:{} TradeServerUDPPort:{}", 
+        FMTLOG(fmtlog::INF, "REMTrader::LoadAPIConfig InvestorID:{} LoadREMTraderConfig successed", m_XTraderConfig.Account);
+        FMTLOG(fmtlog::INF, "LoadREMTraderConfig TradeServerIP:{} TradeServerPort:{} TradeServerUDPPort:{}", 
                             m_REMConfig.TradeServerIP, m_REMConfig.TradeServerPort, m_REMConfig.TradeServerUDPPort);
-        FMTLOG(fmtlog::INF, "LoadREMConfig QueryServerIP:{} QueryServerPort:{} QuoteServerIP:{} QuoteServerPort:{}", 
+        FMTLOG(fmtlog::INF, "LoadREMTraderConfig QueryServerIP:{} QueryServerPort:{} QuoteServerIP:{} QuoteServerPort:{}", 
                             m_REMConfig.QueryServerIP, m_REMConfig.QueryServerPort, m_REMConfig.QuoteServerIP, m_REMConfig.QuoteServerPort);
-        FMTLOG(fmtlog::INF, "LoadREMConfig LocalTradeIP:{} LocalTradeUDPPort:{} EESTraderLibPath:{}", 
+        FMTLOG(fmtlog::INF, "LoadREMTraderConfig LocalTradeIP:{} LocalTradeUDPPort:{} EESTraderLibPath:{}", 
                             m_REMConfig.LocalTradeIP, m_REMConfig.LocalTradeUDPPort, m_APISoPath);
         LoadEESTrader();
     }
     else
     {
-        FMTLOG(fmtlog::ERR, "REMTrader::LoadAPIConfig InvestorID:{} LoadREMConfig failed, {}", m_XTraderConfig.Account, errorString);
+        FMTLOG(fmtlog::ERR, "REMTrader::LoadAPIConfig InvestorID:{} LoadREMTraderConfig failed, {}", m_XTraderConfig.Account, errorString);
     }
-    ok = Utils::LoadREMError(m_XTraderConfig.ErrorPath.c_str(), m_CodeErrorMap, errorString);
+    ok = ConfigUtil::LoadError(m_XTraderConfig.ErrorPath.c_str(), m_CodeErrorMap, errorString);
     if(ok)
     {
-        FMTLOG(fmtlog::INF, "REMTrader::LoadAPIConfig InvestorID:{} LoadREMError {} successed", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath);
+        FMTLOG(fmtlog::INF, "REMTrader::LoadAPIConfig InvestorID:{} LoadError {} successed", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath);
     }
     else
     {
-        FMTLOG(fmtlog::ERR, "REMTrader::LoadAPIConfig InvestorID:{} LoadREMError {} failed, {}", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath, errorString);
+        FMTLOG(fmtlog::ERR, "REMTrader::LoadAPIConfig InvestorID:{} LoadError {} failed, {}", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath, errorString);
     }
 }
 
@@ -74,7 +78,7 @@ void REMTradeGateWay::CreateTraderAPI()
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
 
     m_TraderAPI = m_CreateTraderAPIFunc();
     if (NULL == m_TraderAPI)
@@ -128,7 +132,7 @@ void REMTradeGateWay::ReLoadTrader()
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "REMTrader::ReLoadTrader InvestorID:{}", m_XTraderConfig.Account);
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
 
         FMTLOG(fmtlog::WRN, "REMTrader::ReLoadTrader InvestorID:{}", m_XTraderConfig.Account);
@@ -152,7 +156,7 @@ void REMTradeGateWay::ReqUserLogin()
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
     strncpy(message.EventLog.Event, errorString.c_str(), sizeof(message.EventLog.Event));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
 }
 
@@ -278,7 +282,7 @@ void REMTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& request)
     const auto Key = XTrader::MakeAccountTickerKey(reqOrderField.m_Account, reqOrderField.m_Symbol);
     OrderStatus.OrderSide = OrderSide(reqOrderField.m_Side, Key);
     strncpy(OrderStatus.SendTime, request.SendTime, sizeof(OrderStatus.SendTime));
-    strncpy(OrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
+    strncpy(OrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
     OrderStatus.OrderStatus = Message::EOrderStatusType::EORDER_SENDED;
     OrderStatus.OrderToken = request.OrderToken;
     OrderStatus.EngineID = request.EngineID;
@@ -335,7 +339,7 @@ void REMTradeGateWay::ReqInsertOrderRejected(const Message::TOrderRequest& reque
     const auto Key = XTrader::MakeAccountTickerKey(request.Account, request.Ticker);
     OrderStatus.OrderSide = OrderSide(REMOrderSide(request), Key);
     strncpy(OrderStatus.SendTime, request.SendTime, sizeof(OrderStatus.SendTime));
-    strncpy(OrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
+    strncpy(OrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
     OrderStatus.OrderToken = request.OrderToken;
     OrderStatus.EngineID = request.EngineID;
     if(Message::ERiskStatusType::ECHECK_INIT == request.RiskStatus)
@@ -470,7 +474,7 @@ void REMTradeGateWay::ConnectServer()
         strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
 
         FMTLOG(fmtlog::WRN, "REMTrader::ConnectServer Broker:{} InvestorID:{} Connected to TradeServer:{}:{} QueryServer:{}:{} failed, code:{}, {}",
@@ -493,7 +497,7 @@ void REMTradeGateWay::ConnectServer()
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
 
     FMTLOG(fmtlog::INF, "REMTrader::ConnectServer Broker:{} InvestorID:{} Connected to TradeServer:{}:{} QueryServer:{}:{} succssed",
@@ -514,7 +518,7 @@ bool REMTradeGateWay::LoadEESTrader()
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
 
     m_TraderHandle = dlopen(m_APISoPath.c_str(), RTLD_NOW | RTLD_DEEPBIND);
     if (NULL == m_TraderHandle)
@@ -659,7 +663,7 @@ void REMTradeGateWay::HandleRetResult(int code, const std::string& op)
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
     strncpy(message.EventLog.Event, errorString.c_str(), sizeof(message.EventLog.Event));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
 }
 
@@ -825,7 +829,7 @@ void REMTradeGateWay::OnConnection(ERR_NO errNo, const char* pErrStr)
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
 
     if (NO_ERROR != errNo)
     {
@@ -864,7 +868,7 @@ void REMTradeGateWay::OnDisConnection(ERR_NO errNo, const char* pErrStr )
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
 
     m_ConnectedStatus = Message::ELoginStatus::ELOGIN_FAILED;
@@ -898,7 +902,7 @@ void REMTradeGateWay::OnUserLogon(EES_LogonResponse* pLogon)
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
 
     // 查询绑定账户
@@ -926,8 +930,8 @@ void REMTradeGateWay::OnOrderAccept(EES_OrderAcceptField* pAccept )
         std::string Account = pAccept->m_Account;
         std::string Ticker = pAccept->m_Symbol;
         const auto Key = XTrader::MakeAccountTickerKey(Account, Ticker);
-        strncpy(OrderStatus.SendTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.SendTime));
-        strncpy(OrderStatus.UpdateTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.UpdateTime));
+        strncpy(OrderStatus.SendTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.SendTime));
+        strncpy(OrderStatus.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.UpdateTime));
         OrderStatus.OrderStatus = Message::EOrderStatusType::EORDER_SENDED;
         OrderStatus.OrderSide = OrderSide(pAccept->m_Side, Key);
         XTrader::UpsertParallelMapEntry<Message::TOrderStatus>(
@@ -951,7 +955,7 @@ void REMTradeGateWay::OnOrderAccept(EES_OrderAcceptField* pAccept )
             XTrader::FormatToFixedBuffer(storedStatus.OrderLocalID, "{}", pAccept->m_MarketOrderToken);
             storedStatus.OrderStatus = Message::EOrderStatusType::EBROKER_ACK;
             storedStatus.OrderSide = orderSide;
-            strncpy(storedStatus.BrokerACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
+            strncpy(storedStatus.BrokerACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
             OrderStatus = storedStatus;
         });
     if(found)
@@ -964,7 +968,7 @@ void REMTradeGateWay::OnOrderAccept(EES_OrderAcceptField* pAccept )
         XTrader::ModifyParallelMapEntry(
             m_TickerAccountPositionMap, Key,
             [&](Message::TAccountPosition& storedPosition) {
-                strncpy(storedPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
+                strncpy(storedPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
                 UpdatePosition(OrderStatus, storedPosition);
                 AccountPosition = storedPosition;
             });
@@ -985,7 +989,7 @@ void REMTradeGateWay::OnOrderAccept(EES_OrderAcceptField* pAccept )
         strncpy(message.EventLog.Account, pAccept->m_Account, sizeof(message.EventLog.Account));
         strncpy(message.EventLog.Ticker, pAccept->m_Symbol, sizeof(message.EventLog.Ticker));
         strncpy(message.EventLog.ExchangeID, ExchangeID(pAccept->m_Exchange), sizeof(message.EventLog.ExchangeID));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "REMTrader:OnOrderMarketAccept, UserID:{} Account:{} not found Order, Ticker:{} OrderRef:{}  OrderLocalID:{}",
                 pAccept->m_UserID, pAccept->m_Account, pAccept->m_Symbol, pAccept->m_ClientOrderToken, pAccept->m_MarketOrderToken);
@@ -1014,11 +1018,11 @@ void REMTradeGateWay::OnOrderReject(EES_OrderRejectField* pReject )
         errorString = "Exchange rejected, ";
     }
     char errorBuffer[512] = {0};
-    Utils::CodeConvert(pReject->m_GrammerResult, sizeof(pReject->m_GrammerResult), errorBuffer,
+    StringUtil::CodeConvert(pReject->m_GrammerResult, sizeof(pReject->m_GrammerResult), errorBuffer,
                        sizeof(errorBuffer), "gb2312", "utf-8");
     errorString += std::string("GrammerText:") + errorBuffer;
     memset(errorBuffer, 0, sizeof(errorBuffer));
-    Utils::CodeConvert(pReject->m_RiskText, sizeof(pReject->m_RiskText), errorBuffer,
+    StringUtil::CodeConvert(pReject->m_RiskText, sizeof(pReject->m_RiskText), errorBuffer,
                        sizeof(errorBuffer), "gb2312", "utf-8");
     errorString += (std::string(" RiskText: ") + errorBuffer);
     std::string OrderRef = fmt::format("{}", pReject->m_ClientOrderToken);
@@ -1030,7 +1034,7 @@ void REMTradeGateWay::OnOrderReject(EES_OrderRejectField* pReject )
             storedStatus.CanceledVolume = storedStatus.SendVolume;
             strncpy(storedStatus.ErrorMsg, errorString.c_str(), sizeof(storedStatus.ErrorMsg));
             storedStatus.ErrorID = pReject->m_ReasonCode;
-            strncpy(storedStatus.BrokerACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
+            strncpy(storedStatus.BrokerACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
             OrderStatus = storedStatus;
         });
     if(found)
@@ -1063,7 +1067,7 @@ void REMTradeGateWay::OnOrderReject(EES_OrderRejectField* pReject )
         strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "REMTrader:OnOrderReject, UserID:{} Account:{} not found Order, OrderRef:{}",
                 pReject->m_Userid, m_XTraderConfig.Account, pReject->m_ClientOrderToken);
@@ -1086,7 +1090,7 @@ void REMTradeGateWay::OnOrderMarketAccept(EES_OrderMarketAcceptField* pAccept)
         [&](Message::TOrderStatus& storedStatus) {
             XTrader::FormatToFixedBuffer(storedStatus.OrderSysID, "{}", pAccept->m_MarketOrderId);
             storedStatus.OrderStatus = Message::EOrderStatusType::EEXCHANGE_ACK;
-            strncpy(storedStatus.ExchangeACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
+            strncpy(storedStatus.ExchangeACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
             OrderStatus = storedStatus;
         });
     if(found)
@@ -1108,7 +1112,7 @@ void REMTradeGateWay::OnOrderMarketAccept(EES_OrderMarketAcceptField* pAccept)
         strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, pAccept->m_Account, sizeof(message.EventLog.Account));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "REMTrader:OnOrderMarketAccept, UserID:{} Account:{} not found Order, OrderRef:{} OrderSysID:{} OrderLocalID:{}",
                 pAccept->m_UserID, pAccept->m_Account, pAccept->m_ClientOrderToken, pAccept->m_MarketOrderId, pAccept->m_MarketOrderToken);
@@ -1122,7 +1126,7 @@ void REMTradeGateWay::OnOrderMarketAccept(EES_OrderMarketAcceptField* pAccept)
 void REMTradeGateWay::OnOrderMarketReject(EES_OrderMarketRejectField* pReject)
 {
     char errorString[512] = {0};
-    Utils::CodeConvert(pReject->m_ReasonText, sizeof(pReject->m_ReasonText), errorString,
+    StringUtil::CodeConvert(pReject->m_ReasonText, sizeof(pReject->m_ReasonText), errorString,
                        sizeof(errorString), "gb2312", "utf-8");
 
     std::string OrderRef = fmt::format("{}", pReject->m_ClientOrderToken);
@@ -1132,9 +1136,9 @@ void REMTradeGateWay::OnOrderMarketReject(EES_OrderMarketRejectField* pReject)
         [&](Message::TOrderStatus& storedStatus) {
             storedStatus.OrderStatus = Message::EOrderStatusType::EEXCHANGE_ERROR;
             storedStatus.CanceledVolume = storedStatus.SendVolume;
-            Utils::CodeConvert(pReject->m_ReasonText, sizeof(pReject->m_ReasonText), storedStatus.ErrorMsg,
+            StringUtil::CodeConvert(pReject->m_ReasonText, sizeof(pReject->m_ReasonText), storedStatus.ErrorMsg,
                                sizeof(storedStatus.ErrorMsg), "gb2312", "utf-8");
-            strncpy(storedStatus.ExchangeACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
+            strncpy(storedStatus.ExchangeACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
             OrderStatus = storedStatus;
         });
     if(found)
@@ -1150,7 +1154,7 @@ void REMTradeGateWay::OnOrderMarketReject(EES_OrderMarketRejectField* pReject)
         XTrader::ModifyParallelMapEntry(
             m_TickerAccountPositionMap, Key,
             [&](Message::TAccountPosition& storedPosition) {
-                strncpy(storedPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
+                strncpy(storedPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
                 UpdatePosition(OrderStatus, storedPosition);
                 AccountPosition = storedPosition;
             });
@@ -1170,7 +1174,7 @@ void REMTradeGateWay::OnOrderMarketReject(EES_OrderMarketRejectField* pReject)
         strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "REMTrader:OnOrderMarketReject, UserID:{} Account:{} not found Order, OrderRef:{} OrderLocalID:{}",
                 pReject->m_UserID, pReject->m_Account, pReject->m_ClientOrderToken, pReject->m_MarketOrderToken);
@@ -1242,7 +1246,7 @@ void REMTradeGateWay::OnOrderExecution(EES_OrderExecutionField* pExec )
         strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "REMTrader:OnOrderExecution, UserID:{} Account:{} not found Order, OrderRef:{} OrderLocalID:{}",
                 pExec->m_Userid, m_XTraderConfig.Account, pExec->m_ClientOrderToken, pExec->m_MarketOrderToken);
@@ -1285,7 +1289,7 @@ void REMTradeGateWay::OnOrderCxled(EES_OrderCxled* pCxled )
         XTrader::ModifyParallelMapEntry(
             m_TickerAccountPositionMap, Key,
             [&](Message::TAccountPosition& storedPosition) {
-                strncpy(storedPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
+                strncpy(storedPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
                 UpdatePosition(OrderStatus, storedPosition);
                 AccountPosition = storedPosition;
             });
@@ -1306,7 +1310,7 @@ void REMTradeGateWay::OnOrderCxled(EES_OrderCxled* pCxled )
         strncpy(message.EventLog.Product, m_XTraderConfig.Product.c_str(), sizeof(message.EventLog.Product));
         strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "REMTrader:OnOrderCxled, UserID:{} Account:{} not found Order, OrderRef:{} OrderLocalID:{}",
                 pCxled->m_Userid, m_XTraderConfig.Account, pCxled->m_ClientOrderToken, pCxled->m_MarketOrderToken);
@@ -1326,7 +1330,7 @@ void REMTradeGateWay::OnCxlOrderReject(EES_CxlOrderRej* pReject )
         [&](Message::TOrderStatus& storedStatus) {
             storedStatus.OrderStatus = Message::EOrderStatusType::EACTION_ERROR;
             storedStatus.ErrorID = pReject->m_ReasonCode;
-            Utils::CodeConvert(pReject->m_ReasonText, sizeof(pReject->m_ReasonText), storedStatus.ErrorMsg,
+            StringUtil::CodeConvert(pReject->m_ReasonText, sizeof(pReject->m_ReasonText), storedStatus.ErrorMsg,
                                sizeof(storedStatus.ErrorMsg), "gb2312", "utf-8");
             OrderStatus = storedStatus;
         });
@@ -1347,7 +1351,7 @@ void REMTradeGateWay::OnCxlOrderReject(EES_CxlOrderRej* pReject )
             strncpy(message.EventLog.Account, pReject->m_account, sizeof(message.EventLog.Account));
             strncpy(message.EventLog.Ticker, OrderStatus.Ticker, sizeof(message.EventLog.Ticker));
             strncpy(message.EventLog.ExchangeID, ExchangeID(pReject->m_ExchangeID), sizeof(message.EventLog.ExchangeID));
-            strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+            strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
             while(!m_ReportMessageQueue.Push(message));
             FMTLOG(fmtlog::WRN, "REMTrader:OnCxlOrderReject, Broker:{}, Account:{} Ticker:{} OrderRef:{} OrderSysID:{} OrderLocalID:{} ErrorID:{}, ErrorMessage:{}",
                     m_XTraderConfig.Broker, pReject->m_account, OrderStatus.Ticker, OrderStatus.OrderRef, 
@@ -1368,7 +1372,7 @@ void REMTradeGateWay::OnCxlOrderReject(EES_CxlOrderRej* pReject )
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, pReject->m_account, sizeof(message.EventLog.Account));
         strncpy(message.EventLog.ExchangeID, ExchangeID(pReject->m_ExchangeID), sizeof(message.EventLog.ExchangeID));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "REMTrader:OnCxlOrderReject, UserID:{} Account:{} not found Order, OrderRef:{} OrderLocalID:{}",
                 pReject->m_UserID, pReject->m_account, pReject->m_ClientOrderToken, pReject->m_MarketOrderToken);
@@ -1426,7 +1430,7 @@ void REMTradeGateWay::OnQueryAccountBP(const char* pAccount, EES_AccountBP* pAcc
         AccountFund.ExchangeMargin = 0;
         AccountFund.Balance = pAccountBP->m_Margin + pAccountBP->m_AvailableBp;
         AccountFund.PreBalance = pAccountBP->m_OvnInitMargin + pAccountBP->m_InitialBp;
-        strncpy(AccountFund.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
+        strncpy(AccountFund.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
         memcpy(&message.AccountFund, &AccountFund, sizeof(message.AccountFund));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::INF, "REMTrader::OnQueryAccountBP, m_account:{} m_InitialBp:{} m_AvailableBp:{} m_OvnMargin:{} "
@@ -1463,7 +1467,7 @@ void REMTradeGateWay::OnQueryAccountPosition(const char* pAccount, EES_AccountPo
                         AccountPosition.FuturePosition.LongOpeningVolume = 0;
                         AccountPosition.FuturePosition.LongClosingTdVolume = 0;
                         AccountPosition.FuturePosition.LongClosingYdVolume = 0;
-                        strncpy(AccountPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountPosition.UpdateTime));
+                        strncpy(AccountPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountPosition.UpdateTime));
                     }
                     else if(EES_PosiDirection_short == pAccoutnPosition->m_PosiDirection)
                     {
@@ -1478,7 +1482,7 @@ void REMTradeGateWay::OnQueryAccountPosition(const char* pAccount, EES_AccountPo
                         AccountPosition.FuturePosition.ShortOpeningVolume = 0;
                         AccountPosition.FuturePosition.ShortClosingTdVolume = 0;
                         AccountPosition.FuturePosition.ShortClosingYdVolume = 0;
-                        strncpy(AccountPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountPosition.UpdateTime));
+                        strncpy(AccountPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountPosition.UpdateTime));
                     }
                 });
         }
@@ -1584,7 +1588,7 @@ void REMTradeGateWay::OnQueryTradeOrder(const char* pAccount, EES_QueryAccountOr
         XTrader::ModifyParallelMapEntry(
             m_TickerAccountPositionMap, Key,
             [&](Message::TAccountPosition& storedPosition) {
-                strncpy(storedPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
+                strncpy(storedPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
                 UpdateFrozenPosition(OrderStatus, storedPosition);
                 AccountPosition = storedPosition;
             });

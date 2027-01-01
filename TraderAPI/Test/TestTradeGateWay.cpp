@@ -1,3 +1,5 @@
+#include "TimeUtil.hpp"
+
 #include "TestTradeGateWay.h"
 #include "XPluginEngine.hpp"
 
@@ -82,7 +84,7 @@ int TestTradeGateWay::ReqQryFund()
     AccountFund.ExchangeMargin = 0;
     AccountFund.Balance = 1000000;
     AccountFund.PreBalance = 1000000;
-    strncpy(AccountFund.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
+    strncpy(AccountFund.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
 
     Message::PackMessage message;
     memset(&message, 0, sizeof(message));
@@ -123,7 +125,7 @@ void TestTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& request)
 
 void TestTradeGateWay::ReqInsertOrderRejected(const Message::TOrderRequest& request)
 {
-    int orderID = (uint64_t(Utils::getTimeSec() + 8 * 3600 - 17 * 3600) % 86400) * 10000;
+    int orderID = (uint64_t(TimeUtil::GetTimeSec() + 8 * 3600 - 17 * 3600) % 86400) * 10000;
     // Order Status
     Message::TOrderStatus OrderStatus;
     memset(&OrderStatus, 0, sizeof(OrderStatus));
@@ -141,7 +143,7 @@ void TestTradeGateWay::ReqInsertOrderRejected(const Message::TOrderRequest& requ
     OrderStatus.OrderToken = request.OrderToken;
     OrderStatus.EngineID = request.EngineID;
     strncpy(OrderStatus.SendTime, request.SendTime, sizeof(OrderStatus.SendTime));
-    strncpy(OrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
+    strncpy(OrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
     strncpy(OrderStatus.RecvMarketTime, request.RecvMarketTime, sizeof(OrderStatus.RecvMarketTime));
     if(Message::ERiskStatusType::ECHECK_INIT == request.RiskStatus)
     {

@@ -1,3 +1,7 @@
+#include "TimeUtil.hpp"
+
+#include "StringUtil.hpp"
+
 #include "CTPTradeGateWay.h"
 #include "XPluginEngine.hpp"
 
@@ -17,23 +21,23 @@ CTPTradeGateWay::~CTPTradeGateWay()
 void CTPTradeGateWay::LoadAPIConfig()
 {
     std::string errorString;
-    bool ok = Utils::LoadCTPConfig(m_XTraderConfig.TraderAPIConfig.c_str(), m_CTPConfig, errorString);
+    bool ok = ConfigUtil::LoadCTPTraderConfig(m_XTraderConfig.TraderAPIConfig.c_str(), m_CTPConfig, errorString);
     if(ok)
     {
-        FMTLOG(fmtlog::INF, "CTPTrader LoadAPIConfig Account:{} LoadCTPConfig successed, FrontAddr:{}", m_XTraderConfig.Account, m_CTPConfig.FrontAddr);
+        FMTLOG(fmtlog::INF, "CTPTrader LoadAPIConfig Account:{} LoadCTPTraderConfig successed, FrontAddr:{}", m_XTraderConfig.Account, m_CTPConfig.FrontAddr);
     }
     else
     {
-        FMTLOG(fmtlog::ERR, "CTPTrader LoadAPIConfig Account:{} LoadCTPConfig failed, FrontAddr:{} {}", m_XTraderConfig.Account, m_CTPConfig.FrontAddr, errorString);
+        FMTLOG(fmtlog::ERR, "CTPTrader LoadAPIConfig Account:{} LoadCTPTraderConfig failed, FrontAddr:{} {}", m_XTraderConfig.Account, m_CTPConfig.FrontAddr, errorString);
     }
-    ok = Utils::LoadCTPError(m_XTraderConfig.ErrorPath.c_str(), m_CodeErrorMap, errorString);
+    ok = ConfigUtil::LoadError(m_XTraderConfig.ErrorPath.c_str(), m_CodeErrorMap, errorString);
     if(ok)
     {
-        FMTLOG(fmtlog::INF, "CTPTrader LoadAPIConfig Account:{} LoadCTPError {} successed", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath);
+        FMTLOG(fmtlog::INF, "CTPTrader LoadAPIConfig Account:{} LoadError {} successed", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath);
     }
     else
     {
-        FMTLOG(fmtlog::ERR, "CTPTrader LoadAPIConfig Account:{} LoadCTPError {} failed, {}", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath, errorString);
+        FMTLOG(fmtlog::ERR, "CTPTrader LoadAPIConfig Account:{} LoadError {} failed, {}", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath, errorString);
     }
 
     std::string app_log_path;
@@ -122,7 +126,7 @@ void CTPTradeGateWay::ReLoadTrader()
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader::ReLoadTrader Account:{} ", m_XTraderConfig.Account);
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "CTPTrader::ReLoadTrader Account:{} ", m_XTraderConfig.Account);
     }
@@ -339,7 +343,7 @@ void CTPTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& request)
     const auto Key = XTrader::MakeAccountTickerKey(Account, Ticker);
     OrderStatus.OrderSide = OrderSide(reqOrderField.Direction, reqOrderField.CombOffsetFlag[0], Key);
     strncpy(OrderStatus.SendTime, request.SendTime, sizeof(OrderStatus.SendTime));
-    strncpy(OrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
+    strncpy(OrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
     strncpy(OrderStatus.RecvMarketTime, request.RecvMarketTime, sizeof(OrderStatus.RecvMarketTime));
     OrderStatus.OrderStatus = Message::EOrderStatusType::EORDER_SENDED;
     XTrader::UpsertParallelMapEntry<Message::TOrderStatus>(
@@ -348,9 +352,9 @@ void CTPTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& request)
             storedStatus = OrderStatus;
         });
     PrintOrderStatus(OrderStatus, "CTPTrader::ReqInsertOrder ");
-    uint64_t start = Utils::getTimeUs();
+    uint64_t start = TimeUtil::GetTimeUs();
     int ret = m_CTPTraderAPI->ReqOrderInsert(&reqOrderField, m_RequestID);
-    uint64_t end = Utils::getTimeUs();
+    uint64_t end = TimeUtil::GetTimeUs();
     std::string op = std::string("CTPTrader:ReqOrderInsert Account:") + request.Account + " Ticker:"
                      + request.Ticker + " OrderRef:" + reqOrderField.OrderRef;
     HandleRetCode(ret, op);
@@ -426,7 +430,7 @@ void CTPTradeGateWay::ReqInsertOrderRejected(const Message::TOrderRequest& reque
     const auto Key = XTrader::MakeAccountTickerKey(Account, Ticker);
     OrderStatus.OrderSide = OrderSide(reqOrderField.Direction, reqOrderField.CombOffsetFlag[0], Key);
     strncpy(OrderStatus.SendTime, request.SendTime, sizeof(OrderStatus.SendTime));
-    strncpy(OrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
+    strncpy(OrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
     strncpy(OrderStatus.RecvMarketTime, request.RecvMarketTime, sizeof(OrderStatus.RecvMarketTime));
     if(Message::ERiskStatusType::ECHECK_INIT == request.RiskStatus)
     {
@@ -459,7 +463,7 @@ void CTPTradeGateWay::ReqCancelOrder(const Message::TActionRequest& request)
     reqOrderField.ActionFlag = THOST_FTDC_AF_Delete;
     strcpy(reqOrderField.OrderSysID, OrderStatus.OrderSysID);
     strcpy(reqOrderField.OrderRef, OrderStatus.OrderRef);
-    reqOrderField.OrderActionRef = (uint64_t(Utils::getTimeSec() + 8 * 3600 - 17 * 3600) % 86400) * 10000 + m_RequestID++;
+    reqOrderField.OrderActionRef = (uint64_t(TimeUtil::GetTimeSec() + 8 * 3600 - 17 * 3600) % 86400) * 10000 + m_RequestID++;
 
     int ret = m_CTPTraderAPI->ReqOrderAction(&reqOrderField, m_RequestID);
     std::string op = std::string("CTPTrader:ReqOrderAction Account:") + OrderStatus.Account + " OrderRef:"
@@ -561,7 +565,7 @@ void CTPTradeGateWay::HandleRetCode(int code, const std::string& op)
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
     strncpy(message.EventLog.Event, errorString.c_str(), sizeof(message.EventLog.Event));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
 }
 
@@ -661,7 +665,7 @@ void CTPTradeGateWay::OnFrontConnected()
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
     XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader::OnFrontConnected Account:{} TradingDay:{} Connected to Front:{} API:{}",
                     m_XTraderConfig.Account, m_CTPTraderAPI->GetTradingDay(), m_CTPConfig.FrontAddr, m_CTPTraderAPI->GetApiVersion());
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
     // 请求身份认证
     ReqAuthenticate();
@@ -692,7 +696,7 @@ void CTPTradeGateWay::OnFrontDisconnected(int nReason)
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
     XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader::OnFrontDisconnected Account:{} Code:{:#X} Error:{}",
                     m_XTraderConfig.Account, nReason, buffer);
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
 }
 
@@ -706,7 +710,7 @@ void CTPTradeGateWay::OnRspAuthenticate(CThostFtdcRspAuthenticateField *pRspAuth
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     if(!IsRspError(pRspInfo) && pRspAuthenticateField != NULL)
     {
         FMTLOG(fmtlog::INF, "CTPTrader::OnRspAuthenticate Authenticate successed, BrokerID:{}, Account:{}, UserID:{}, AppID:{}",
@@ -720,7 +724,7 @@ void CTPTradeGateWay::OnRspAuthenticate(CThostFtdcRspAuthenticateField *pRspAuth
     else if(NULL != pRspInfo)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                        sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::WRN, "CTPTrader::OnRspAuthenticate Authenticate failed, BrokerID:{}, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.BrokerID, m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -743,7 +747,7 @@ void CTPTradeGateWay::OnRspUserLogin(CThostFtdcRspUserLoginField *pRspUserLogin,
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     // 登录成功
     if(!IsRspError(pRspInfo) && pRspUserLogin != NULL)
     {
@@ -760,7 +764,7 @@ void CTPTradeGateWay::OnRspUserLogin(CThostFtdcRspUserLoginField *pRspUserLogin,
     else if(NULL != pRspInfo)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                        sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::WRN, "CTPTrader::OnRspUserLogin Login failed, BrokerID:{}, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.BrokerID, m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -787,7 +791,7 @@ void CTPTradeGateWay::OnRspUserLogout(CThostFtdcUserLogoutField *pUserLogout, CT
     else if(NULL != pRspInfo)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                        sizeof(errorBuffer), "gb2312", "utf-8");
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader::Logout failed BrokerID:{}, Account:{}, ErrorID:{}, ErrorMessage:{}",
                         pUserLogout->BrokerID, m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -798,7 +802,7 @@ void CTPTradeGateWay::OnRspUserLogout(CThostFtdcUserLogoutField *pUserLogout, CT
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
 }
 
@@ -812,7 +816,7 @@ void CTPTradeGateWay::OnRspSettlementInfoConfirm(CThostFtdcSettlementInfoConfirm
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     if(!IsRspError(pRspInfo) && pSettlementInfoConfirm != NULL)
     {
         m_ConnectedStatus = Message::ELoginStatus::ELOGIN_SUCCESSED;
@@ -827,7 +831,7 @@ void CTPTradeGateWay::OnRspSettlementInfoConfirm(CThostFtdcSettlementInfoConfirm
     else if(NULL != pRspInfo)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                        sizeof(errorBuffer), "gb2312", "utf-8");
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader::OnRspSettlementInfoConfirm failed, BrokerID:{} Account:{}, ErrorID:{}, ErrorMessage:{}",
                         m_XTraderConfig.BrokerID, m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -842,7 +846,7 @@ void CTPTradeGateWay::OnRspOrderInsert(CThostFtdcInputOrderField *pInputOrder, C
     if(IsRspError(pRspInfo) && pInputOrder != NULL)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                         sizeof(errorBuffer), "gb2312", "utf-8");
         // OrderStatus
         std::string OrderRef = pInputOrder->OrderRef;
@@ -850,10 +854,10 @@ void CTPTradeGateWay::OnRspOrderInsert(CThostFtdcInputOrderField *pInputOrder, C
         bool found = XTrader::ModifyParallelMapEntry(
             m_OrderStatusMap, OrderRef,
             [&](Message::TOrderStatus& storedStatus) {
-                strncpy(storedStatus.BrokerACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
+                strncpy(storedStatus.BrokerACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
                 storedStatus.OrderStatus = Message::EOrderStatusType::EBROKER_ERROR;
                 storedStatus.CanceledVolume = storedStatus.SendVolume;
-                Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), storedStatus.ErrorMsg,
+                StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), storedStatus.ErrorMsg,
                                 sizeof(storedStatus.ErrorMsg), "gb2312", "utf-8");
                 storedStatus.ErrorID = pRspInfo->ErrorID;
                 OrderStatus = storedStatus;
@@ -882,7 +886,7 @@ void CTPTradeGateWay::OnRspOrderInsert(CThostFtdcInputOrderField *pInputOrder, C
                 XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnRspOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} OrderRef:{} ErrorID:{}, ErrorMessage:{}",
                                 m_XTraderConfig.BrokerID, m_XTraderConfig.Account,
                                 pInputOrder->InstrumentID, pInputOrder->OrderRef, pRspInfo->ErrorID, OrderStatus.ErrorMsg);
-                strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+                strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
                 while(!m_ReportMessageQueue.Push(message));
                 FMTLOG(fmtlog::WRN, "CTPTrader:OnRspOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} OrderRef:{} ErrorID:{}, ErrorMessage:{}",
                         m_XTraderConfig.BrokerID, m_XTraderConfig.Account,
@@ -906,7 +910,7 @@ void CTPTradeGateWay::OnRspOrderInsert(CThostFtdcInputOrderField *pInputOrder, C
             strncpy(message.EventLog.ExchangeID, pInputOrder->ExchangeID, sizeof(message.EventLog.ExchangeID));
             XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnRspOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} not found Order, OrderRef:{}",
                             pInputOrder->BrokerID, pInputOrder->InvestorID, pInputOrder->InstrumentID, pInputOrder->OrderRef);
-            strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+            strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
             while(!m_ReportMessageQueue.Push(message));
             FMTLOG(fmtlog::WRN, "CTPTrader:OnRspOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} not found Order, OrderRef:{}",
                     pInputOrder->BrokerID, pInputOrder->InvestorID, pInputOrder->InstrumentID, pInputOrder->OrderRef);
@@ -937,10 +941,10 @@ void CTPTradeGateWay::OnErrRtnOrderInsert(CThostFtdcInputOrderField *pInputOrder
         bool found = XTrader::ModifyParallelMapEntry(
             m_OrderStatusMap, OrderRef,
             [&](Message::TOrderStatus& storedStatus) {
-                strncpy(storedStatus.BrokerACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
+                strncpy(storedStatus.BrokerACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
                 storedStatus.OrderStatus = Message::EOrderStatusType::EBROKER_ERROR;
                 storedStatus.CanceledVolume = storedStatus.SendVolume;
-                Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), storedStatus.ErrorMsg,
+                StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), storedStatus.ErrorMsg,
                                 sizeof(storedStatus.ErrorMsg), "gb2312", "utf-8");
                 storedStatus.ErrorID = pRspInfo->ErrorID;
                 OrderStatus = storedStatus;
@@ -969,7 +973,7 @@ void CTPTradeGateWay::OnErrRtnOrderInsert(CThostFtdcInputOrderField *pInputOrder
                 XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnErrRtnOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} OrderRef:{} ErrorID:{}, ErrorMessage:{}",
                                 m_XTraderConfig.BrokerID, m_XTraderConfig.Account,
                                 pInputOrder->InstrumentID, pInputOrder->OrderRef, pRspInfo->ErrorID, OrderStatus.ErrorMsg);
-                strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+                strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
                 while(!m_ReportMessageQueue.Push(message));
                 FMTLOG(fmtlog::WRN, "CTPTrader:OnErrRtnOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} OrderRef:{} ErrorID:{}, ErrorMessage:{}",
                         m_XTraderConfig.BrokerID, m_XTraderConfig.Account,
@@ -993,7 +997,7 @@ void CTPTradeGateWay::OnErrRtnOrderInsert(CThostFtdcInputOrderField *pInputOrder
             strncpy(message.EventLog.ExchangeID, pInputOrder->ExchangeID, sizeof(message.EventLog.ExchangeID));
             XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnErrRtnOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} not found Order, OrderRef:{}",
                             pInputOrder->BrokerID, pInputOrder->InvestorID, pInputOrder->InstrumentID, pInputOrder->OrderRef);
-            strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+            strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
             while(!m_ReportMessageQueue.Push(message));
             FMTLOG(fmtlog::WRN, "CTPTrader:OnErrRtnOrderInsert, BrokerID:{}, Account:{} InstrumentID:{} not found Order, OrderRef:{}",
                     pInputOrder->BrokerID, pInputOrder->InvestorID, pInputOrder->InstrumentID, pInputOrder->OrderRef);
@@ -1033,7 +1037,7 @@ void CTPTradeGateWay::OnRspOrderAction(CThostFtdcInputOrderActionField *pInputOr
             m_OrderStatusMap, OrderRef,
             [&](Message::TOrderStatus& storedStatus) {
                 storedStatus.OrderStatus = Message::EOrderStatusType::EACTION_ERROR;
-                Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), storedStatus.ErrorMsg,
+                StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), storedStatus.ErrorMsg,
                                 sizeof(storedStatus.ErrorMsg), "gb2312", "utf-8");
                 storedStatus.ErrorID = pRspInfo->ErrorID;
                 OrderStatus = storedStatus;
@@ -1058,7 +1062,7 @@ void CTPTradeGateWay::OnErrRtnOrderAction(CThostFtdcOrderActionField *pOrderActi
             m_OrderStatusMap, OrderRef,
             [&](Message::TOrderStatus& storedStatus) {
                 storedStatus.OrderStatus = Message::EOrderStatusType::EACTION_ERROR;
-                Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), storedStatus.ErrorMsg,
+                StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), storedStatus.ErrorMsg,
                                 sizeof(storedStatus.ErrorMsg), "gb2312", "utf-8");
                 storedStatus.ErrorID = pRspInfo->ErrorID;
                 OrderStatus = storedStatus;
@@ -1081,7 +1085,7 @@ void CTPTradeGateWay::OnErrRtnOrderAction(CThostFtdcOrderActionField *pOrderActi
                                 m_XTraderConfig.BrokerID, m_XTraderConfig.Account, pOrderAction->InstrumentID,
                                 pOrderAction->OrderRef, pOrderAction->OrderActionRef, pOrderAction->OrderSysID,  pOrderAction->OrderLocalID,
                                 pRspInfo->ErrorID, OrderStatus.ErrorMsg);
-                strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+                strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
                 while(!m_ReportMessageQueue.Push(message));
                 FMTLOG(fmtlog::WRN, "CTPTrader:OnErrRtnOrderAction, BrokerID:{}, Account:{} InstrumentID:{} OrderRef:{} OrderActionRef:{} OrderSysID:{} OrderLocalID:{} ErrorID:{}, ErrorMessage:{}",
                         m_XTraderConfig.BrokerID, m_XTraderConfig.Account, pOrderAction->InstrumentID,
@@ -1105,7 +1109,7 @@ void CTPTradeGateWay::OnErrRtnOrderAction(CThostFtdcOrderActionField *pOrderActi
             strncpy(message.EventLog.ExchangeID, pOrderAction->ExchangeID, sizeof(message.EventLog.ExchangeID));
             XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnErrRtnOrderAction, BrokerID:{}, Account:{} InstrumentID:{} not found Order, OrderRef:{}",
                             m_XTraderConfig.BrokerID, m_XTraderConfig.Account, pOrderAction->InstrumentID, pOrderAction->OrderRef);
-            strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+            strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
             while(!m_ReportMessageQueue.Push(message));
             FMTLOG(fmtlog::WRN, "CTPTrader:OnErrRtnOrderAction, BrokerID:{}, Account:{} InstrumentID:{} not found Order, OrderRef:{}",
                     m_XTraderConfig.BrokerID, m_XTraderConfig.Account, pOrderAction->InstrumentID, pOrderAction->OrderRef);
@@ -1127,7 +1131,7 @@ void CTPTradeGateWay::OnRspError(CThostFtdcRspInfoField *pRspInfo, int nRequestI
     if(IsRspError(pRspInfo))
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                         sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::INF, "CTPTrader:OnRspError, BrokerID:{}, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.BrokerID, m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -1142,7 +1146,7 @@ void CTPTradeGateWay::OnRspError(CThostFtdcRspInfoField *pRspInfo, int nRequestI
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnRspError Account:{} ErrorID:{}, ErrorMessage:{}",
                         m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
 
     }
@@ -1155,7 +1159,7 @@ void CTPTradeGateWay::OnRtnOrder(CThostFtdcOrderField *pOrder)
         return;
     }
     char errorBuffer[512] = {0};
-    Utils::CodeConvert(pOrder->StatusMsg, sizeof(pOrder->StatusMsg), errorBuffer,
+    StringUtil::CodeConvert(pOrder->StatusMsg, sizeof(pOrder->StatusMsg), errorBuffer,
                        sizeof(errorBuffer), "gb2312", "utf-8");
     std::string OrderRef = pOrder->OrderRef;
     Message::TOrderStatus OrderStatus{};
@@ -1179,7 +1183,7 @@ void CTPTradeGateWay::OnRtnOrder(CThostFtdcOrderField *pOrder)
         std::string Account = pOrder->InvestorID;
         std::string Ticker = pOrder->InstrumentID;
         const auto Key = XTrader::MakeAccountTickerKey(Account, Ticker);
-        strncpy(OrderStatus.SendTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.SendTime));
+        strncpy(OrderStatus.SendTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.SendTime));
         OrderStatus.OrderSide = OrderSide(pOrder->Direction, pOrder->CombOffsetFlag[0], Key);
         XTrader::UpsertParallelMapEntry<Message::TOrderStatus>(
             m_OrderStatusMap, OrderRef,
@@ -1211,12 +1215,12 @@ void CTPTradeGateWay::OnRtnOrder(CThostFtdcOrderField *pOrder)
                     if(OrderSysID.empty())
                     {
                         strncpy(storedStatus.OrderLocalID, pOrder->OrderLocalID, sizeof(storedStatus.OrderLocalID));
-                        strncpy(storedStatus.BrokerACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
+                        strncpy(storedStatus.BrokerACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
                         storedStatus.OrderStatus = Message::EOrderStatusType::EBROKER_ACK;
                     }
                     else // Exchange ACK
                     {
-                        strncpy(storedStatus.ExchangeACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
+                        strncpy(storedStatus.ExchangeACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
                         strncpy(storedStatus.OrderSysID, pOrder->OrderSysID, sizeof(storedStatus.OrderSysID));
                         storedStatus.OrderStatus = Message::EOrderStatusType::EEXCHANGE_ACK;
                         exchangeAck = true;
@@ -1235,7 +1239,7 @@ void CTPTradeGateWay::OnRtnOrder(CThostFtdcOrderField *pOrder)
                 // 撤单状态， FAK、FOK
                 else if(THOST_FTDC_OST_Canceled == pOrder->OrderStatus)
                 {
-                    strncpy(storedStatus.ExchangeACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
+                    strncpy(storedStatus.ExchangeACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
                     strncpy(storedStatus.OrderSysID, pOrder->OrderSysID, sizeof(storedStatus.OrderSysID));
                     if(pOrder->VolumeTraded > 0)
                     {
@@ -1258,7 +1262,7 @@ void CTPTradeGateWay::OnRtnOrder(CThostFtdcOrderField *pOrder)
                 // Exchange ACK
                 if(THOST_FTDC_OST_NoTradeQueueing == pOrder->OrderStatus)
                 {
-                    strncpy(storedStatus.ExchangeACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
+                    strncpy(storedStatus.ExchangeACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
                     strncpy(storedStatus.OrderSysID, pOrder->OrderSysID, sizeof(storedStatus.OrderSysID));
                     storedStatus.OrderStatus = Message::EOrderStatusType::EEXCHANGE_ACK;
                     exchangeAck = true;
@@ -1291,7 +1295,7 @@ void CTPTradeGateWay::OnRtnOrder(CThostFtdcOrderField *pOrder)
             // 报单被交易所拒绝
             else if(THOST_FTDC_OSS_InsertRejected == pOrder->OrderSubmitStatus)
             {
-                strncpy(storedStatus.ExchangeACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
+                strncpy(storedStatus.ExchangeACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
                 strncpy(storedStatus.OrderSysID, pOrder->OrderSysID, sizeof(storedStatus.OrderSysID));
                 storedStatus.OrderStatus = Message::EOrderStatusType::EEXCHANGE_ERROR;
                 storedStatus.CanceledVolume = pOrder->VolumeTotalOriginal;
@@ -1301,7 +1305,7 @@ void CTPTradeGateWay::OnRtnOrder(CThostFtdcOrderField *pOrder)
             {
                 cancelRejected = true;
             }
-            Utils::CodeConvert(pOrder->StatusMsg, sizeof(pOrder->StatusMsg), storedStatus.ErrorMsg,
+            StringUtil::CodeConvert(pOrder->StatusMsg, sizeof(pOrder->StatusMsg), storedStatus.ErrorMsg,
                                sizeof(storedStatus.ErrorMsg), "gb2312", "utf-8");
             OrderStatus = storedStatus;
         });
@@ -1331,7 +1335,7 @@ void CTPTradeGateWay::OnRtnOrder(CThostFtdcOrderField *pOrder)
             strncpy(message.EventLog.ExchangeID, pOrder->ExchangeID, sizeof(message.EventLog.ExchangeID));
             XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnRtnOrder, BrokerID:{}, Account:{} Ticker:{} Order OrderRef:{} OrderSysID:{} Cancel Rejected",
                             pOrder->BrokerID, pOrder->InvestorID, pOrder->InstrumentID, pOrder->OrderRef, pOrder->OrderSysID);
-            strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+            strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
             while(!m_ReportMessageQueue.Push(message));
             FMTLOG(fmtlog::WRN, "CTPTrader:OnRtnOrder, BrokerID:{}, Account:{} Ticker:{} Order OrderRef:{} OrderSysID:{} Cancel Rejected",
                     pOrder->BrokerID, pOrder->InvestorID, pOrder->InstrumentID, pOrder->OrderRef, pOrder->OrderSysID);
@@ -1393,7 +1397,7 @@ void CTPTradeGateWay::OnRtnOrder(CThostFtdcOrderField *pOrder)
         strncpy(message.EventLog.ExchangeID, pOrder->ExchangeID, sizeof(message.EventLog.ExchangeID));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnRtnOrder, BrokerID:{}, Account:{} Ticker:{} not found Order, OrderRef:{} OrderSysID:{}",
                         pOrder->BrokerID, pOrder->InvestorID, pOrder->InstrumentID, pOrder->OrderRef, pOrder->OrderSysID);
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "CTPTrader:OnRtnOrder, BrokerID:{}, Account:{} Ticker:{} not found Order, OrderRef:{} OrderSysID:{}",
                 pOrder->BrokerID, pOrder->InvestorID, pOrder->InstrumentID, pOrder->OrderRef, pOrder->OrderSysID);
@@ -1547,7 +1551,7 @@ void CTPTradeGateWay::OnRtnTrade(CThostFtdcTradeField *pTrade)
         strncpy(message.EventLog.ExchangeID,  pTrade->ExchangeID, sizeof(message.EventLog.ExchangeID));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "CTPTrader:OnRtnTrade, BrokerID:{}, Account:{} Ticker:{} not found Order, OrderRef:{} OrderSysID:{}",
                         pTrade->BrokerID, pTrade->InvestorID, pTrade->InstrumentID, pTrade->OrderRef, pTrade->OrderSysID);
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "CTPTrader:OnRtnTrade, BrokerID:{}, Account:{} Ticker:{} not found Order, OrderRef:{} OrderSysID:{}",
                 pTrade->BrokerID, pTrade->InvestorID, pTrade->InstrumentID, pTrade->OrderRef, pTrade->OrderSysID);
@@ -1606,7 +1610,7 @@ void CTPTradeGateWay::OnRspQryTradingAccount(CThostFtdcTradingAccountField *pTra
         AccountFund.ExchangeMargin = pTradingAccount->ExchangeMargin;
         AccountFund.Balance = pTradingAccount->Balance;
         AccountFund.PreBalance = pTradingAccount->PreBalance;
-        strncpy(AccountFund.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
+        strncpy(AccountFund.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
 
         Message::PackMessage message;
         memset(&message, 0, sizeof(message));
@@ -1617,7 +1621,7 @@ void CTPTradeGateWay::OnRspQryTradingAccount(CThostFtdcTradingAccountField *pTra
     else if(NULL != pRspInfo)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                        sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::WRN, "CTPTrader:OnRspQryTradingAccount failed, Broker:{}, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.BrokerID, m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -1697,7 +1701,7 @@ void CTPTradeGateWay::OnRspQryInvestorPosition(CThostFtdcInvestorPositionField *
             AccountPosition.FuturePosition.LongOpeningVolume = 0;
             AccountPosition.FuturePosition.LongClosingTdVolume = 0;
             AccountPosition.FuturePosition.LongClosingYdVolume = 0;
-            strncpy(AccountPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountPosition.UpdateTime));
+            strncpy(AccountPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountPosition.UpdateTime));
         }
         else if(THOST_FTDC_PD_Short == pInvestorPosition->PosiDirection)
         {
@@ -1728,14 +1732,14 @@ void CTPTradeGateWay::OnRspQryInvestorPosition(CThostFtdcInvestorPositionField *
             AccountPosition.FuturePosition.ShortOpeningVolume  = 0;
             AccountPosition.FuturePosition.ShortClosingTdVolume  = 0;
             AccountPosition.FuturePosition.ShortClosingYdVolume  = 0;
-            strncpy(AccountPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountPosition.UpdateTime));
+            strncpy(AccountPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountPosition.UpdateTime));
                 }
             });
     }
     else if(NULL != pRspInfo)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                        sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::WRN, "CTPTrader:OnRspQryInvestorPosition BrokerID:{}, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.BrokerID, m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -1763,7 +1767,7 @@ void CTPTradeGateWay::OnRspQryOrder(CThostFtdcOrderField *pOrder, CThostFtdcRspI
     if(!IsRspError(pRspInfo) && pOrder != NULL)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pOrder->StatusMsg, sizeof(pOrder->StatusMsg), errorBuffer,
+        StringUtil::CodeConvert(pOrder->StatusMsg, sizeof(pOrder->StatusMsg), errorBuffer,
                         sizeof(errorBuffer), "gb2312", "utf-8");
         std::string OrderLocalID = pOrder->OrderLocalID;
         if(!(THOST_FTDC_OST_Canceled == pOrder->OrderStatus || THOST_FTDC_OST_AllTraded == pOrder->OrderStatus))
@@ -1789,9 +1793,9 @@ void CTPTradeGateWay::OnRspQryOrder(CThostFtdcOrderField *pOrder, CThostFtdcRspI
                     storedStatus.SendPrice = pOrder->LimitPrice;
                     storedStatus.SendVolume = pOrder->VolumeTotalOriginal;
                     storedStatus.OrderType = Ordertype(pOrder->TimeCondition, pOrder->VolumeCondition);
-                    Utils::CodeConvert(pOrder->StatusMsg, sizeof(pOrder->StatusMsg), storedStatus.ErrorMsg,
+                    StringUtil::CodeConvert(pOrder->StatusMsg, sizeof(pOrder->StatusMsg), storedStatus.ErrorMsg,
                                     sizeof(storedStatus.ErrorMsg), "gb2312", "utf-8");
-                    std::string InsertTime = std::string(Utils::getCurrentDay()) + " " + pOrder->InsertTime + ".000000";
+                    std::string InsertTime = std::string(TimeUtil::GetCurrentDay()) + " " + pOrder->InsertTime + ".000000";
                     strncpy(storedStatus.InsertTime, InsertTime.c_str(), sizeof(storedStatus.InsertTime));
                     strncpy(storedStatus.BrokerACKTime, InsertTime.c_str(), sizeof(storedStatus.BrokerACKTime));
                     strncpy(storedStatus.ExchangeACKTime, InsertTime.c_str(), sizeof(storedStatus.ExchangeACKTime));
@@ -1820,7 +1824,7 @@ void CTPTradeGateWay::OnRspQryOrder(CThostFtdcOrderField *pOrder, CThostFtdcRspI
             XTrader::ModifyParallelMapEntry(
                 m_TickerAccountPositionMap, Key,
                 [&](Message::TAccountPosition& storedPosition) {
-                    strncpy(storedPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
+                    strncpy(storedPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
                     UpdateFrozenPosition(OrderStatus, storedPosition);
                     AccountPosition = storedPosition;
                 });
@@ -1857,7 +1861,7 @@ void CTPTradeGateWay::OnRspQryOrder(CThostFtdcOrderField *pOrder, CThostFtdcRspI
     else if(pRspInfo != NULL)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pOrder->StatusMsg, sizeof(pOrder->StatusMsg), errorBuffer,
+        StringUtil::CodeConvert(pOrder->StatusMsg, sizeof(pOrder->StatusMsg), errorBuffer,
                         sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::INF, "CTPTrader:OnRspQryOrder, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -1899,7 +1903,7 @@ void CTPTradeGateWay::OnRspQryTrade(CThostFtdcTradeField *pTrade, CThostFtdcRspI
     else if(pRspInfo != NULL)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                         sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::INF, "CTPTrader:OnRspQryTrade, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -1920,7 +1924,7 @@ void CTPTradeGateWay::OnRspQryInstrumentMarginRate(CThostFtdcInstrumentMarginRat
     else if(pRspInfo != NULL)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                         sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::INF, "CTPTrader:OnRspQryInstrumentMarginRate, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -1938,7 +1942,7 @@ void CTPTradeGateWay::OnRspQryBrokerTradingParams(CThostFtdcBrokerTradingParamsF
     else if(pRspInfo != NULL)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                         sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::INF, "CTPTrader:OnRspQryBrokerTradingParams, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -1957,7 +1961,7 @@ void CTPTradeGateWay::OnRspQryInstrument(CThostFtdcInstrumentField *pInstrument,
     else if(pRspInfo != NULL)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                         sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::INF, "CTPTrader:OnRspQryInstrument, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -1979,7 +1983,7 @@ void CTPTradeGateWay::OnRspQryInstrumentCommissionRate(CThostFtdcInstrumentCommi
     else if(pRspInfo != NULL)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                         sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::INF, "CTPTrader:OnRspQryInstrumentCommissionRate, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);
@@ -1999,7 +2003,7 @@ void CTPTradeGateWay::OnRspQryInstrumentOrderCommRate(CThostFtdcInstrumentOrderC
     else if(pRspInfo != NULL)
     {
         char errorBuffer[512] = {0};
-        Utils::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
+        StringUtil::CodeConvert(pRspInfo->ErrorMsg, sizeof(pRspInfo->ErrorMsg), errorBuffer,
                         sizeof(errorBuffer), "gb2312", "utf-8");
         FMTLOG(fmtlog::INF, "CTPTrader:OnRspQryInstrumentOrderCommRate, Account:{}, ErrorID:{}, ErrorMessage:{}",
                 m_XTraderConfig.Account, pRspInfo->ErrorID, errorBuffer);

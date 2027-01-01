@@ -1,8 +1,12 @@
+#include "TimeUtil.hpp"
+
+#include "StringUtil.hpp"
+
 #include "TraderEngine.h"
 #include "SafeUtils.hpp"
 
 
-TraderEngine::TraderEngine() : m_RequestMessageQueue(1 << 12), m_ReportMessageQueue(1 << 12)
+TraderEngine::TraderEngine() 
 {
     m_HPPackClient = NULL;
     m_RiskClient = NULL;
@@ -13,7 +17,7 @@ TraderEngine::TraderEngine() : m_RequestMessageQueue(1 << 12), m_ReportMessageQu
 void TraderEngine::LoadConfig(const std::string& path)
 {
     std::string errorString;
-    if(!Utils::LoadXTraderConfig(path.c_str(), m_XTraderConfig, errorString))
+    if(!ConfigUtil::LoadXTraderConfig(path.c_str(), m_XTraderConfig, errorString))
     {
         FMTLOG(fmtlog::WRN, "TraderEngine::LoadXTraderConfig {} failed, {}",  path, errorString);
     }
@@ -28,8 +32,8 @@ void TraderEngine::LoadConfig(const std::string& path)
         FMTLOG(fmtlog::INF, "LoadXTraderConfig RiskServerName:{} OrderServerName:{} TraderAPI:{}",
                 m_XTraderConfig.RiskServerName, m_XTraderConfig.OrderServerName, m_XTraderConfig.TraderAPI);
     }
-    m_OpenTime = Utils::getTimeStampMs(m_XTraderConfig.OpenTime.c_str());
-    m_CloseTime = Utils::getTimeStampMs(m_XTraderConfig.CloseTime.c_str());
+    m_OpenTime = TimeUtil::GetTimeStampMs(m_XTraderConfig.OpenTime.c_str());
+    m_CloseTime = TimeUtil::GetTimeStampMs(m_XTraderConfig.CloseTime.c_str());
 }
 
 void TraderEngine::SetCommand(const std::string& cmd)
@@ -125,7 +129,7 @@ void TraderEngine::HelperFunc()
         {
             SendMonitorMessage(msg);
         }
-        unsigned long CurrentTimeStamp = Utils::getTimeMs();
+        unsigned long CurrentTimeStamp = TimeUtil::GetTimeMs();
         static unsigned long PreTimeStamp = CurrentTimeStamp / 1000;
         if(PreTimeStamp < CurrentTimeStamp / 1000)
         {
@@ -151,7 +155,7 @@ void TraderEngine::HelperFunc()
                 msg.EventLog.Level = Message::EEventLogLevel::EERROR;
                 snprintf(msg.EventLog.Event, sizeof(msg.EventLog.Event), "Account:%s Heartbeat TIMEOUT Disconnected to %s:%d", 
                         m_XTraderConfig.Account.c_str(), m_XTraderConfig.TradeServerIP.c_str(), m_XTraderConfig.TradeServerPort);
-                strncpy(msg.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(msg.EventLog.UpdateTime));
+                strncpy(msg.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(msg.EventLog.UpdateTime));
                 m_HPPackClient->SendData(reinterpret_cast<const unsigned char *>(&msg), sizeof(msg));
                 FMTLOG(fmtlog::ERR, "TraderEngine::HelperFunc Account:{} Heartbeat TIMEOUT Disconnected to {}:{}", 
                         m_XTraderConfig.Account, m_XTraderConfig.TradeServerIP, m_XTraderConfig.TradeServerPort);
@@ -177,7 +181,7 @@ void TraderEngine::HandleOrderFromQuant()
     static Message::PackMessage message;
     while(true)
     {
-        uint64_t start = Utils::getTimeUs();
+        uint64_t start = TimeUtil::GetTimeUs();
         bool ok = m_pOrderServer->Pop(message);
         if(ok)
         {
@@ -203,7 +207,7 @@ void TraderEngine::HandleOrderFromQuant()
                     ChannelID = message.ChannelID;
                 });
             while(!m_RequestMessageQueue.Push(message));
-            uint64_t end = Utils::getTimeUs();
+            uint64_t end = TimeUtil::GetTimeUs();
             FMTLOG(fmtlog::INF, "TraderEngine::HandleOrderFromQuant recv msg from ChannelID:{} Latency:{}us", message.ChannelID, end - start);
         }
         else
@@ -255,7 +259,7 @@ void TraderEngine::HandleRequestMessage()
     // 处理报单、撤单请求，发送至风控系统或直接通过API报单、撤单
     while(true)
     {
-        uint64_t start = Utils::getTimeUs();
+        uint64_t start = TimeUtil::GetTimeUs();
         static Message::PackMessage request;
         bool ok = m_RequestMessageQueue.Pop(request);
         if(ok)
@@ -298,7 +302,7 @@ void TraderEngine::HandleRequestMessage()
                     break;
                 }
             }
-            uint64_t end = Utils::getTimeUs();
+            uint64_t end = TimeUtil::GetTimeUs();
             FMTLOG(fmtlog::DBG, "TraderEngine::HandleRequestMessage Latency:{}us", end - start);
         }
         else
@@ -314,7 +318,7 @@ void TraderEngine::HandleRiskResponse()
     // 处理风控检查结果
     while(true)
     {
-        uint64_t start = Utils::getTimeUs();
+        uint64_t start = TimeUtil::GetTimeUs();
         bool ok = m_RiskClient->Pop(message);
         if(ok)
         {
@@ -341,7 +345,7 @@ void TraderEngine::HandleRiskResponse()
                     break;
                 }
             }
-            uint64_t end = Utils::getTimeUs();
+            uint64_t end = TimeUtil::GetTimeUs();
             FMTLOG(fmtlog::INF, "TraderEngine::HandleRiskResponse recv msg from ChannelID:{} Latency:{}us", message.ChannelID, end - start);
         }
         else
@@ -356,7 +360,7 @@ void TraderEngine::HandleExecuteReport()
     // OrderStatus,AccountFund,AccountPosition写入内存队列，所有监控消息回传
     while(true)
     {
-        uint64_t start = Utils::getTimeUs();
+        uint64_t start = TimeUtil::GetTimeUs();
         static Message::PackMessage report;
         // 从交易网关回报队列取出消息
         bool ok = m_TradeGateWay->m_ReportMessageQueue.Pop(report);
@@ -398,7 +402,7 @@ void TraderEngine::HandleExecuteReport()
                     FMTLOG(fmtlog::WRN, "TraderEngine::HandleExcuteReport Unkown Message Type:{:#X}", report.MessageType);
                     break;
                 }
-                uint64_t end = Utils::getTimeUs();
+                uint64_t end = TimeUtil::GetTimeUs();
                 FMTLOG(fmtlog::DBG, "TraderEngine::HandleExcuteReport Latency:{}us", end - start);
             }
         }
@@ -417,7 +421,7 @@ void TraderEngine::HandleCommand(const Message::PackMessage& msg)
         {
             std::string Command = msg.Command.Command;
             std::vector<std::string> vec;
-            Utils::Split(Command, ":", vec);
+            StringUtil::Split(Command, ":", vec);
             if(vec.size() >= 2)
             {
                 double Amount = atof(vec.at(1).c_str());
@@ -432,7 +436,7 @@ void TraderEngine::HandleCommand(const Message::PackMessage& msg)
         {
             std::string Command = msg.Command.Command;
             std::vector<std::string> vec;
-            Utils::Split(Command, ":", vec);
+            StringUtil::Split(Command, ":", vec);
             if(vec.size() >= 2)
             {
                 double Amount = atof(vec.at(1).c_str());
@@ -454,7 +458,7 @@ void TraderEngine::HandleCommand(const Message::PackMessage& msg)
         {
             std::string Command = msg.Command.Command;
             std::vector<std::string> vec;
-            Utils::Split(Command, ":", vec);
+            StringUtil::Split(Command, ":", vec);
             if(vec.size() >= 2)
             {
                 double Amount = atof(vec.at(1).c_str());
@@ -469,7 +473,7 @@ void TraderEngine::HandleCommand(const Message::PackMessage& msg)
         {
             std::string Command = msg.Command.Command;
             std::vector<std::string> vec;
-            Utils::Split(Command, ":", vec);
+            StringUtil::Split(Command, ":", vec);
             if(vec.size() >= 2)
             {
                 double Amount = atof(vec.at(1).c_str());
@@ -484,7 +488,7 @@ void TraderEngine::HandleCommand(const Message::PackMessage& msg)
         {
             std::string Command = msg.Command.Command;
             std::vector<std::string> vec;
-            Utils::Split(Command, ":", vec);
+            StringUtil::Split(Command, ":", vec);
             if(vec.size() >= 2)
             {
                 double Amount = atof(vec.at(1).c_str());
@@ -510,7 +514,7 @@ void TraderEngine::SendReportToQuant()
 {
     while(true)
     {
-        uint64_t start = Utils::getTimeUs();
+        uint64_t start = TimeUtil::GetTimeUs();
         static Message::PackMessage report;
         bool ok = m_ReportMessageQueue.Pop(report);
         if(ok)
@@ -542,7 +546,7 @@ void TraderEngine::SendReportToQuant()
                     m_pOrderServer->Push(report); 
                 }
             }
-            uint64_t end = Utils::getTimeUs();
+            uint64_t end = TimeUtil::GetTimeUs();
             FMTLOG(fmtlog::DBG, "TraderEngine::SendReportToQuant Latency:{}us", end - start);
         }
         else
@@ -622,7 +626,7 @@ bool TraderEngine::IsTrading()const
 
 void TraderEngine::CheckTrading()
 {
-    m_CurrentTimeStamp = Utils::getTimeStampMs(Utils::getCurrentTimeMs() + 11);
+    m_CurrentTimeStamp = TimeUtil::GetTimeStampMs(TimeUtil::GetCurrentTimeMs() + 11);
     m_Trading  = (m_CurrentTimeStamp >= m_OpenTime && m_CurrentTimeStamp <= m_CloseTime);
 }
 
@@ -638,11 +642,11 @@ void TraderEngine::UpdateAppStatus(const std::string& cmd, Message::TAppStatus& 
 {
     FMTLOG(fmtlog::INF, "TraderEngine::UpdateAppStatus cmd:{}", cmd);
     std::vector<std::string> ItemVec;
-    Utils::Split(cmd, " ", ItemVec);
+    StringUtil::Split(cmd, " ", ItemVec);
     std::string Account;
     for(int i = 0; i < ItemVec.size(); i++)
     {
-        if(Utils::equalWith(ItemVec.at(i), "-a"))
+        if(StringUtil::EqualWith(ItemVec.at(i), "-a"))
         {
             Account = ItemVec.at(i + 1);
             break;
@@ -651,7 +655,7 @@ void TraderEngine::UpdateAppStatus(const std::string& cmd, Message::TAppStatus& 
     strncpy(AppStatus.Account, Account.c_str(), sizeof(AppStatus.Account));
 
     std::vector<std::string> Vec;
-    Utils::Split(ItemVec.at(0), "/", Vec);
+    StringUtil::Split(ItemVec.at(0), "/", Vec);
     FMTLOG(fmtlog::INF, "TraderEngine::UpdateAppStatus {}", Vec.size());
     std::string AppName = Vec.at(Vec.size() - 1);
     strncpy(AppStatus.AppName, AppName.c_str(), sizeof(AppStatus.AppName));
@@ -679,9 +683,9 @@ void TraderEngine::UpdateAppStatus(const std::string& cmd, Message::TAppStatus& 
     std::string APIVersion;
     m_TradeGateWay->GetAPIVersion(APIVersion);
     strncpy(AppStatus.APIVersion, APIVersion.c_str(), sizeof(AppStatus.APIVersion));
-    strncpy(AppStatus.StartTime, Utils::getCurrentTimeUs(), sizeof(AppStatus.StartTime));
-    strncpy(AppStatus.LastStartTime, Utils::getCurrentTimeUs(), sizeof(AppStatus.LastStartTime));
-    strncpy(AppStatus.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AppStatus.UpdateTime));
+    strncpy(AppStatus.StartTime, TimeUtil::GetCurrentTimeUs(), sizeof(AppStatus.StartTime));
+    strncpy(AppStatus.LastStartTime, TimeUtil::GetCurrentTimeUs(), sizeof(AppStatus.LastStartTime));
+    strncpy(AppStatus.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AppStatus.UpdateTime));
     FMTLOG(fmtlog::INF, "TraderEngine::UpdateAppStatus AppCommitID:{} AppUtilsCommitID:{} SoCommitID:{} SoUtilsCommitID:{} SHMServerCommitID:{} CMD:{}",
             APP_COMMITID, UTILS_COMMITID, SoCommitID, SoUtilsCommitID, SHMSERVER_COMMITID, AppStatus.StartScript);
     m_AppName = AppName;

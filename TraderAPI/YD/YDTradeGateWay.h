@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 #include "Util.hpp"
-#include "YMLConfig.hpp"
+#include "ConfigUtil.hpp"
 #include "FMTLogger.hpp"
 #include "PackMessage.hpp"
 #include "FutureTradeGateWay.hpp"
@@ -57,7 +57,7 @@ protected:
     virtual void notifyExtendedAccount(const YDExtendedAccount *pAccount);
 private:
     YDExtendedApi* m_YDAPI;
-    Utils::YDConfig m_YDConfig;
+    ConfigUtil::YDTraderConfig m_YDConfig;
     YDAccount* m_YDAccount;
     phmap::flat_hash_map<std::string, YDExchange*> m_YDExchangeMap;
     phmap::flat_hash_map<std::string, YDInstrument*> m_YDInstrumentMap;

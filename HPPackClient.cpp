@@ -2,7 +2,7 @@
 
 
 bool HPPackClient::m_Connected = false;
-Utils::LockFreeQueue<Message::PackMessage> HPPackClient::m_PackMessageQueue(1 << 10);
+PerfUtil::LockFreeQueue<Message::PackMessage> HPPackClient::m_PackMessageQueue(1 << 10);
 
 HPPackClient::HPPackClient(const char* ip, unsigned int port)
 {

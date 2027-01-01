@@ -1,5 +1,6 @@
 #ifndef FUTURETRADEGATEWAY_HPP
 #define FUTURETRADEGATEWAY_HPP
+#include "TimeUtil.hpp"
 
 #include <string>
 #include <unordered_set>
@@ -22,7 +23,7 @@ public:
         strncpy(message.EventLog.App, "FutureTrader", sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "FutureTradeGateWay::RepayMarginDirect Account:{} invalid Command", m_XTraderConfig.Account);
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::ERR, "FutureTrader::RepayMarginDirect Account:{} invalid Command", m_XTraderConfig.Account);
     }
@@ -38,7 +39,7 @@ public:
         strncpy(message.EventLog.App, "FutureTrader", sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "FutureTradeGateWay::TransferFundIn Account:{} invalid Command", m_XTraderConfig.Account);
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::ERR, "FutureTrader::TransferFundIn Account:{} invalid Command", m_XTraderConfig.Account);
     }
@@ -54,7 +55,7 @@ public:
         strncpy(message.EventLog.App, "FutureTrader", sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "FutureTradeGateWay::TransferFundOut Account:{} invalid Command", m_XTraderConfig.Account);
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::ERR, "FutureTrader::TransferFundOut Account:{} invalid Command", m_XTraderConfig.Account);
     }
@@ -302,7 +303,7 @@ public:
         default:
             break;
         }
-        strncpy(position.UpdateTime, Utils::getCurrentTimeUs(), sizeof(position.UpdateTime));
+        strncpy(position.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(position.UpdateTime));
         Message::PackMessage message;
         memset(&message, 0, sizeof(message));
         message.MessageType = Message::EMessageType::EAccountPosition;
@@ -378,7 +379,7 @@ public:
         default:
             break;
         }
-        strncpy(position.UpdateTime, Utils::getCurrentTimeUs(), sizeof(position.UpdateTime));
+        strncpy(position.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(position.UpdateTime));
         Message::PackMessage message;
         memset(&message, 0, sizeof(message));
         message.MessageType = Message::EMessageType::EAccountPosition;

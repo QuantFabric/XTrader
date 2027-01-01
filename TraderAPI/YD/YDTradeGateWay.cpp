@@ -1,3 +1,7 @@
+#include "TimeUtil.hpp"
+
+#include "StringUtil.hpp"
+
 #include "YDTradeGateWay.h"
 #include "XPluginEngine.hpp"
 
@@ -19,23 +23,23 @@ YDTradeGateWay::~YDTradeGateWay()
 void YDTradeGateWay::LoadAPIConfig()
 {
     std::string errorString;
-    bool ok = Utils::LoadYDConfig(m_XTraderConfig.TraderAPIConfig.c_str(), m_YDConfig, errorString);
+    bool ok = ConfigUtil::LoadYDTraderConfig(m_XTraderConfig.TraderAPIConfig.c_str(), m_YDConfig, errorString);
     if(ok)
     {
-        FMTLOG(fmtlog::INF, "YDTrader::LoadAPIConfig Account:{} LoadYDConfig {} successed", m_XTraderConfig.Account, m_YDConfig.APIConfig);
+        FMTLOG(fmtlog::INF, "YDTrader::LoadAPIConfig Account:{} LoadYDTraderConfig {} successed", m_XTraderConfig.Account, m_YDConfig.APIConfig);
     }
     else
     {
-        FMTLOG(fmtlog::ERR, "YDTrader::LoadAPIConfig Account:{} LoadYDConfig failed, {}", m_XTraderConfig.Account, errorString);
+        FMTLOG(fmtlog::ERR, "YDTrader::LoadAPIConfig Account:{} LoadYDTraderConfig failed, {}", m_XTraderConfig.Account, errorString);
     }
-    ok = Utils::LoadYDError(m_XTraderConfig.ErrorPath.c_str(), m_CodeErrorMap, errorString);
+    ok = ConfigUtil::LoadError(m_XTraderConfig.ErrorPath.c_str(), m_CodeErrorMap, errorString);
     if(ok)
     {
-        FMTLOG(fmtlog::INF, "YDTrader::LoadAPIConfig Account:{} LoadYDError {} successed", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath);
+        FMTLOG(fmtlog::INF, "YDTrader::LoadAPIConfig Account:{} LoadError {} successed", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath);
     }
     else
     {
-        FMTLOG(fmtlog::ERR, "YDTrader::LoadAPIConfig Account:{} LoadYDError {} failed, {}", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath, errorString);
+        FMTLOG(fmtlog::ERR, "YDTrader::LoadAPIConfig Account:{} LoadError {} failed, {}", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath, errorString);
     }
 }
 
@@ -95,7 +99,7 @@ void YDTradeGateWay::ReLoadTrader()
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "YDTrader Account:{} ReLoadTrader", m_XTraderConfig.Account);
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
 
         FMTLOG(fmtlog::WRN, "YDTrader Account:{} ReLoadTrader", m_XTraderConfig.Account);
@@ -125,7 +129,7 @@ int YDTradeGateWay::ReqQryFund()
     AccountFund.CloseProfit = pAccount->CloseProfit;
     AccountFund.Deposit = pAccount->m_pAccount->Deposit;
     AccountFund.Withdraw = pAccount->m_pAccount->Withdraw;
-    strncpy(AccountFund.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
+    strncpy(AccountFund.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
 
     m_AccountFundMap[AccountFund.Account] = AccountFund;
 
@@ -230,7 +234,7 @@ void YDTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& req)
         OrderStatus.EngineID = req.EngineID;
         OrderStatus.OrderToken = req.OrderToken;
         strncpy(OrderStatus.SendTime, req.SendTime, sizeof(OrderStatus.SendTime));
-        strncpy(OrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
+        strncpy(OrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
         strncpy(OrderStatus.RecvMarketTime, req.RecvMarketTime, sizeof(OrderStatus.RecvMarketTime));
         OrderStatus.OrderStatus = Message::EOrderStatusType::EORDER_SENDED;
         PrintOrderStatus(OrderStatus, "YDTrader::insertOrder ");
@@ -241,9 +245,9 @@ void YDTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& req)
             storedStatus = OrderStatus;
         });
     UpdateOrderStatus(OrderStatus);
-    uint64_t start = Utils::getTimeNs();
+    uint64_t start = TimeUtil::GetTimeNs();
     bool ret = m_YDAPI->insertOrder(&inputOrder, Instrument, Account);
-    uint64_t end = Utils::getTimeNs();
+    uint64_t end = TimeUtil::GetTimeNs();
     if(ret)
     {
         Message::TAccountPosition AccountPosition{};
@@ -282,7 +286,7 @@ void YDTradeGateWay::ReqInsertOrderRejected(const Message::TOrderRequest& reques
 {
     YDInputOrder inputOrder;
     memset(&inputOrder, 0, sizeof(inputOrder));
-    inputOrder.OrderRef = (uint64_t(Utils::getTimeSec() + 8 * 3600 - 17 * 3600) % 86400) * 10000 + ++m_MaxOrderRef % 10000;
+    inputOrder.OrderRef = (uint64_t(TimeUtil::GetTimeSec() + 8 * 3600 - 17 * 3600) % 86400) * 10000 + ++m_MaxOrderRef % 10000;
     if(Message::EOrderDirection::EBUY == request.Direction)
     {
         inputOrder.Direction= YD_D_Buy;
@@ -325,7 +329,7 @@ void YDTradeGateWay::ReqInsertOrderRejected(const Message::TOrderRequest& reques
     OrderStatus.EngineID = request.EngineID;
     OrderStatus.OrderToken = request.OrderToken;
     strncpy(OrderStatus.SendTime, request.SendTime, sizeof(OrderStatus.SendTime));
-    strncpy(OrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
+    strncpy(OrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
     strncpy(OrderStatus.RecvMarketTime, request.RecvMarketTime, sizeof(OrderStatus.RecvMarketTime));
     if(Message::ERiskStatusType::ECHECK_INIT == request.RiskStatus)
     {
@@ -359,7 +363,7 @@ void YDTradeGateWay::ReqCancelOrder(const Message::TActionRequest& request)
                 m_OrderStatusMap, request.OrderRef,
                 [&](Message::TOrderStatus& storedStatus) {
                     storedStatus.OrderStatus = Message::EOrderStatusType::ECANCELLING;
-                    strncpy(storedStatus.UpdateTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.UpdateTime));
+                    strncpy(storedStatus.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.UpdateTime));
                     OrderStatus = storedStatus;
                 });
             FMTLOG(fmtlog::INF, "YDTrader::ReqCancelOrder successed, Account:{} Ticker:{} OrderRef:{} OrderSysID:{}",
@@ -399,9 +403,9 @@ void YDTradeGateWay::ReqCancelOrderRejected(const Message::TActionRequest& reque
 
 void YDTradeGateWay::OnExchangeACK(const Message::TOrderStatus& OrderStatus)
 {
-    long send = Utils::getTimeStampUs(OrderStatus.SendTime + 11);
-    long insert = Utils::getTimeStampUs(OrderStatus.InsertTime + 11);
-    long end = Utils::getTimeStampUs(OrderStatus.ExchangeACKTime + 11);
+    long send = TimeUtil::GetTimeStampUs(OrderStatus.SendTime + 11);
+    long insert = TimeUtil::GetTimeStampUs(OrderStatus.InsertTime + 11);
+    long end = TimeUtil::GetTimeStampUs(OrderStatus.ExchangeACKTime + 11);
     FMTLOG(fmtlog::INF, "YDTrader::OnExchangeACK OrderRef:{}, OrderLocalID:{}, TraderLatency:{}, ExchangeLatency:{}",
             OrderStatus.OrderRef, OrderStatus.OrderLocalID, insert - send, end - insert);
 }
@@ -607,7 +611,7 @@ void YDTradeGateWay::notifyEvent(int apiEvent)
     }
     XTrader::FormatToFixedBuffer(message.EventLog.Event, "YDTrader::notifyEvent Account:{} apiEvent:{} Event:{}", 
                                 m_XTraderConfig.Account, apiEvent, ErrorString);
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
 
     FMTLOG(fmtlog::INF, "YDTrader::notifyEvent Account:{} apiEvent:{} Event:{}", m_XTraderConfig.Account, apiEvent, ErrorString);
@@ -641,7 +645,7 @@ void YDTradeGateWay::notifyLogin(int errorNo, int maxOrderRef, bool isMonitor)
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "YDTrader::notifyLogin Account:{} login successed, maxOrderRef:{} API:{}", 
                                     m_XTraderConfig.Account, maxOrderRef, m_YDAPI->getVersion());
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
     }
     else
@@ -668,7 +672,7 @@ void YDTradeGateWay::notifyLogin(int errorNo, int maxOrderRef, bool isMonitor)
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "YDTrader::notifyLogin Account:{} login failed, ErrorNo:{} ErrorMsg:{} API:{}",
                         m_XTraderConfig.Account, errorNo, errorString, m_YDAPI->getVersion());
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
     }
 }
@@ -709,7 +713,7 @@ void YDTradeGateWay::notifyFinishInit(void)
             strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
             XTrader::FormatToFixedBuffer(message.EventLog.Event, "YDTrader::notifyFinishInit getInstrumentByID failed, Exchange:{} Account:{} Ticker:{}",
                             ExchangeID, m_XTraderConfig.Account, Ticker);
-            strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+            strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
             while(!m_ReportMessageQueue.Push(message));
         }
     }
@@ -746,7 +750,7 @@ void YDTradeGateWay::notifyCaughtUp(void)
     const auto Positions = XTrader::ModifyParallelMapEntries(
         m_TickerAccountPositionMap,
         [](Message::TAccountPosition& AccountPosition) {
-            strncpy(AccountPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountPosition.UpdateTime));
+            strncpy(AccountPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountPosition.UpdateTime));
         });
     for(const auto& [Key, AccountPosition] : Positions)
     {
@@ -801,7 +805,7 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
 
                 char buffer[32] = {0};
                 timeStamp2String(pOrder->InsertTime, buffer, NULL);
-                XTrader::FormatToFixedBuffer(storedStatus.SendTime, "{} {}000", Utils::getCurrentDay(), buffer);
+                XTrader::FormatToFixedBuffer(storedStatus.SendTime, "{} {}000", TimeUtil::GetCurrentDay(), buffer);
                 storedStatus.SendVolume = pOrder->OrderVolume;
                 if(YD_ODT_Limit == pOrder->OrderType)
                 {
@@ -820,7 +824,7 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
                 if(YD_OS_Accepted == pOrder->OrderStatus)
                 {
                     storedStatus.OrderStatus = Message::EOrderStatusType::EBROKER_ACK;
-                    strncpy(storedStatus.BrokerACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
+                    strncpy(storedStatus.BrokerACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
                 }
                 else if(YD_OS_Queuing == pOrder->OrderStatus)
                 {
@@ -858,7 +862,7 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
                 {
                     XTrader::FormatToFixedBuffer(storedStatus.OrderSysID, "{}", pOrder->OrderSysID);
                     XTrader::FormatToFixedBuffer(storedStatus.OrderLocalID, "{}", pOrder->OrderLocalID);
-                    strncpy(storedStatus.ExchangeACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
+                    strncpy(storedStatus.ExchangeACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
                 }
                 OrderStatus = storedStatus;
             });
@@ -938,8 +942,8 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
             std::string Ticker = pInstrument->InstrumentID;
             const auto Key = XTrader::MakeAccountTickerKey(Account, Ticker);
             OrderStatus.OrderSide = OrderSide(pOrder->Direction, pOrder->OffsetFlag, Key);
-            strncpy(OrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
-            strncpy(OrderStatus.SendTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.SendTime));
+            strncpy(OrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
+            strncpy(OrderStatus.SendTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.SendTime));
             OrderStatus.OrderStatus = Message::EOrderStatusType::EORDER_SENDED;
 
             XTrader::UpsertParallelMapEntry<Message::TOrderStatus>(
@@ -1002,7 +1006,7 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
             if(YD_OS_Accepted == pOrder->OrderStatus)
             {
                 storedStatus.OrderStatus = Message::EOrderStatusType::EBROKER_ACK;
-                strncpy(storedStatus.BrokerACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
+                strncpy(storedStatus.BrokerACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
             }
             if(YD_OS_Queuing == pOrder->OrderStatus)
             {
@@ -1040,7 +1044,7 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
             {
                 XTrader::FormatToFixedBuffer(storedStatus.OrderSysID, "{}", pOrder->OrderSysID);
                 XTrader::FormatToFixedBuffer(storedStatus.OrderLocalID, "{}", pOrder->OrderLocalID);
-                strncpy(storedStatus.ExchangeACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
+                strncpy(storedStatus.ExchangeACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
                 exchangeAckDue = true;
             }
             OrderStatus = storedStatus;
@@ -1112,7 +1116,7 @@ void YDTradeGateWay::notifyOrder(const YDOrder *pOrder, const YDInstrument *pIns
         strncpy(message.EventLog.Account, m_YDAccount->AccountID, sizeof(message.EventLog.Account));
         strncpy(message.EventLog.Ticker, pInstrument->InstrumentID, sizeof(message.EventLog.Ticker));
         strncpy(message.EventLog.ExchangeID, m_TickerExchangeMap[pInstrument->InstrumentID].c_str(), sizeof(message.EventLog.ExchangeID));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "YDTrader:notifyOrder, Account:{} not found Order, InstrumentID:{} OrderRef:{} OrderLocalID:{} OrderSysID:{}",
                 m_YDAccount->AccountID, pInstrument->InstrumentID, pOrder->OrderRef, pOrder->OrderLocalID, pOrder->OrderSysID);
@@ -1274,7 +1278,7 @@ void YDTradeGateWay::notifyTrade(const YDTrade *pTrade, const YDInstrument *pIns
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         strncpy(message.EventLog.Ticker, pInstrument->InstrumentID, sizeof(message.EventLog.Ticker));
         strncpy(message.EventLog.ExchangeID, m_TickerExchangeMap[pInstrument->InstrumentID].c_str(), sizeof(message.EventLog.ExchangeID));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
         FMTLOG(fmtlog::WRN, "YDTrader:notifyTrade, Account:{} not found Order, InstrumentID:{} OrderRef:{} OrderLocalID:{} OrderSysID:{}",
                 m_YDAccount->AccountID, pInstrument->InstrumentID, pTrade->OrderRef, pTrade->OrderLocalID, pTrade->OrderSysID);
@@ -1350,7 +1354,7 @@ void YDTradeGateWay::notifyFailedCancelOrder(const YDFailedCancelOrder *pFailedC
         XTrader::SnapshotParallelMapEntries(m_OrderStatusMap);
     for(const auto& [OrderRef, SnapshotStatus] : Orders)
     {
-        if(Utils::equalWith(SnapshotStatus.OrderSysID, OrderSysID))
+        if(StringUtil::EqualWith(SnapshotStatus.OrderSysID, OrderSysID))
         {
             Message::TOrderStatus OrderStatus{};
             XTrader::ModifyParallelMapEntry(
@@ -1385,7 +1389,7 @@ void YDTradeGateWay::notifyExtendedAccount(const YDExtendedAccount *pAccount)
         AccountFund.CloseProfit = pAccount->CloseProfit;
         AccountFund.Deposit = pAccount->m_pAccount->Deposit;
         AccountFund.Withdraw = pAccount->m_pAccount->Withdraw;
-        strncpy(AccountFund.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
+        strncpy(AccountFund.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
 
         Message::PackMessage message;
         memset(&message, 0, sizeof(message));

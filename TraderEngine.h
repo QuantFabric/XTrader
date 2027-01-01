@@ -5,9 +5,9 @@
 #include <stdlib.h>
 #include <fmt/core.h>
 #include "HPPackClient.h"
-#include "YMLConfig.hpp"
+#include "ConfigUtil.hpp"
 #include "XPluginEngine.hpp"
-#include "LockFreeQueue.hpp"
+#include "PerfUtil.hpp"
 #include "TraderAPI/TradeGateWay.hpp"
 #include "SHMConnection.hpp"
 #include "FMTLogger.hpp"
@@ -53,16 +53,16 @@ private:
     HPPackClient* m_HPPackClient;
     SHMIPC::SHMConnection<Message::PackMessage, ClientConf>* m_RiskClient;
     OrderServer* m_pOrderServer;
-    Utils::XTraderConfig m_XTraderConfig;
+    ConfigUtil::XTraderConfig m_XTraderConfig;
     bool m_Trading;
     unsigned long m_CurrentTimeStamp;
     int m_OpenTime;
     int m_CloseTime;
     TradeGateWay* m_TradeGateWay;
     std::string m_Command;
-    Utils::LockFreeQueue<Message::PackMessage> m_RequestMessageQueue;
-    Utils::LockFreeQueue<Message::PackMessage> m_ReportMessageQueue;
-    Utils::LockFreeQueue<Message::PackMessage> m_MonitorMessageQueue;
+    PerfUtil::LockFreeQueue<Message::PackMessage> m_RequestMessageQueue;
+    PerfUtil::LockFreeQueue<Message::PackMessage> m_ReportMessageQueue;
+    PerfUtil::LockFreeQueue<Message::PackMessage> m_MonitorMessageQueue;
     std::thread* m_pWorkThread;
     std::thread* m_pMonitorThread;
     typedef phmap::parallel_flat_hash_map<int32_t, int32_t, 

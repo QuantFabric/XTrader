@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include "ThostFtdcTraderApi.h"
 #include "Util.hpp"
-#include "YMLConfig.hpp"
+#include "ConfigUtil.hpp"
 #include "FMTLogger.hpp"
 #include "PackMessage.hpp"
 #include "FutureTradeGateWay.hpp"
@@ -48,7 +48,7 @@ protected:
     bool IsRspError(CThostFtdcRspInfoField *pRspInfo);
 private:
     CThostFtdcTraderApi* m_CTPTraderAPI;
-    Utils::CTPConfig m_CTPConfig;
+    ConfigUtil::CTPTraderConfig m_CTPConfig;
     int m_RequestID;
     std::string m_UserID;
     int m_FrontID;

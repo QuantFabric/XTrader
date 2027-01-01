@@ -9,7 +9,7 @@
 #include "EesTraderApi.h"
 #include "FutureTradeGateWay.hpp"
 #include "Util.hpp"
-#include "YMLConfig.hpp"
+#include "ConfigUtil.hpp"
 #include "FMTLogger.hpp"
 #include "PackMessage.hpp"
 
@@ -58,7 +58,7 @@ private:
     T_DLL_HANDLE				m_TraderHandle;			// EES交易API句柄
     funcDestroyEESTraderApi		m_DestroyFunc;			// EES交易API动态库销毁函数
     funcCreateEESTraderApi      m_CreateTraderAPIFunc;
-    Utils::REMConfig		    m_REMConfig;
+    ConfigUtil::REMTraderConfig		    m_REMConfig;
     std::string m_APISoPath;
     EES_TradeSvrInfo m_EES_TradeSvrInfo;
     int m_RequestID;

@@ -1,3 +1,7 @@
+#include "TimeUtil.hpp"
+
+#include "StringUtil.hpp"
+
 #include "OESTradeGateWay.h"
 #include "XPluginEngine.hpp"
 
@@ -16,14 +20,14 @@ OESTradeGateWay::~OESTradeGateWay()
 void OESTradeGateWay::LoadAPIConfig()
 {
     std::string errorString;
-    bool ok = Utils::LoadOESError(m_XTraderConfig.ErrorPath.c_str(), m_CodeErrorMap, errorString);
+    bool ok = ConfigUtil::LoadError(m_XTraderConfig.ErrorPath.c_str(), m_CodeErrorMap, errorString);
     if(ok)
     {
-        FMTLOG(fmtlog::INF, "OESTrader::LoadAPIConfig Account:{} LoadOESError {} successed", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath);
+        FMTLOG(fmtlog::INF, "OESTrader::LoadAPIConfig Account:{} LoadError {} successed", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath);
     }
     else
     {
-        FMTLOG(fmtlog::WRN, "OESTrader::LoadAPIConfig Account:{} LoadOESError {} failed, {}", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath, errorString);
+        FMTLOG(fmtlog::WRN, "OESTrader::LoadAPIConfig Account:{} LoadError {} failed, {}", m_XTraderConfig.Account, m_XTraderConfig.ErrorPath, errorString);
     }
 }
 
@@ -66,7 +70,7 @@ void OESTradeGateWay::LoadTrader()
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     if(!ret) 
     {
         m_ConnectedStatus = Message::ELoginStatus::ELOGIN_FAILED;
@@ -111,7 +115,7 @@ void OESTradeGateWay::ReLoadTrader()
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         XTrader::FormatToFixedBuffer(message.EventLog.Event, "OESTrader::ReLoadTrader Account:{}", m_XTraderConfig.Account);
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
 
         FMTLOG(fmtlog::WRN, "OESTrader::ReLoadTrader Account:{}", m_XTraderConfig.Account);
@@ -173,12 +177,12 @@ void OESTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& request)
     // Ticker不在TickerList内
     if(0 == OrderReq.mktId)
     {
-        if(Utils::startWith(request.Ticker, "SH"))
+        if(StringUtil::StartWith(request.Ticker, "SH"))
         {
             OrderReq.mktId = eOesMarketIdT::OES_MKT_SH_ASHARE;
             m_TickerExchangeMap[request.Ticker] = "SH";
         }
-        else if(Utils::startWith(request.Ticker, "SZ"))
+        else if(StringUtil::StartWith(request.Ticker, "SZ"))
         {
             OrderReq.mktId = eOesMarketIdT::OES_MKT_SZ_ASHARE;
             m_TickerExchangeMap[request.Ticker] = "SZ";
@@ -246,8 +250,8 @@ void OESTradeGateWay::ReqInsertOrder(const Message::TOrderRequest& request)
     OrderStatus.OrderStatus = Message::EOrderStatusType::EORDER_SENDED;
     OrderStatus.EngineID = request.EngineID;
     strncpy(OrderStatus.SendTime, request.SendTime, sizeof(OrderStatus.SendTime));
-    strncpy(OrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
-    strncpy(OrderStatus.UpdateTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.UpdateTime));
+    strncpy(OrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
+    strncpy(OrderStatus.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.UpdateTime));
     XTrader::UpsertParallelMapEntry<Message::TOrderStatus>(
         m_OrderStatusMap, OrderRef,
         [&](Message::TOrderStatus& storedStatus) {
@@ -293,7 +297,7 @@ void OESTradeGateWay::ReqInsertOrderRejected(const Message::TOrderRequest& reque
     OrderStatus.OrderToken = request.OrderToken;
     OrderStatus.OrderSide = OrderSide(OrderReq.bsType);
     strncpy(OrderStatus.SendTime, request.SendTime, sizeof(OrderStatus.SendTime));
-    strncpy(OrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
+    strncpy(OrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.InsertTime));
     if(Message::ERiskStatusType::ECHECK_INIT == request.RiskStatus)
     {
         OrderStatus.OrderStatus = Message::EOrderStatusType::ERISK_CHECK_INIT;
@@ -304,7 +308,7 @@ void OESTradeGateWay::ReqInsertOrderRejected(const Message::TOrderRequest& reque
     }
     OrderStatus.ErrorID = request.ErrorID;
     strncpy(OrderStatus.ErrorMsg, request.ErrorMsg, sizeof(OrderStatus.ErrorMsg));
-    strncpy(OrderStatus.UpdateTime, Utils::getCurrentTimeUs(), sizeof(OrderStatus.UpdateTime));
+    strncpy(OrderStatus.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(OrderStatus.UpdateTime));
     UpdateOrderStatus(OrderStatus);
     PrintOrderStatus(OrderStatus, "OESTrader::ReqInsertOrderRejected ");
 }
@@ -322,11 +326,11 @@ void OESTradeGateWay::ReqCancelOrder(const Message::TActionRequest& request)
     CancelReq.mktId = OESExchangeID(m_TickerExchangeMap[OrderStatus.Ticker]);
     if(0 == CancelReq.mktId)
     {
-        if(Utils::startWith(OrderStatus.Ticker, "SH"))
+        if(StringUtil::StartWith(OrderStatus.Ticker, "SH"))
         {
             CancelReq.mktId = eOesMarketIdT::OES_MKT_SH_ASHARE;
         }
-        else if(Utils::startWith(OrderStatus.Ticker, "SZ"))
+        else if(StringUtil::StartWith(OrderStatus.Ticker, "SZ"))
         {
             CancelReq.mktId = eOesMarketIdT::OES_MKT_SZ_ASHARE;
         }
@@ -387,7 +391,7 @@ void OESTradeGateWay::RepayMarginDirect(double value)
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         strncpy(message.EventLog.Event, stringBuffer.c_str(), sizeof(message.EventLog.Event));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
     }
 }
@@ -413,7 +417,7 @@ void OESTradeGateWay::TransferFundIn(double value)
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         strncpy(message.EventLog.Event, stringBuffer.c_str(), sizeof(message.EventLog.Event));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
     }
 }
@@ -439,7 +443,7 @@ void OESTradeGateWay::TransferFundOut(double value)
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
         strncpy(message.EventLog.Event, stringBuffer.c_str(), sizeof(message.EventLog.Event));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
     }
 }
@@ -479,7 +483,7 @@ void OESTradeGateWay::HandleRetCode(int code, const std::string& op)
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
     strncpy(message.EventLog.Event, errorString.c_str(), sizeof(message.EventLog.Event));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
 }
 
@@ -828,7 +832,7 @@ int32 OESTradeGateWay::OnDisconnected(eOesApiChannelTypeT channelType, OesApiSes
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
     return EAGAIN;
 }
@@ -891,8 +895,8 @@ void OESTradeGateWay::OnBusinessReject(const OesRptMsgHeadT *pRptMsgHead, const 
         InitialOrderStatus.OrderType = Message::EOrderType::EMARKET;
     }
     InitialOrderStatus.OrderSide = OrderSide(pOrderReject->bsType);
-    strncpy(InitialOrderStatus.SendTime, Utils::getCurrentTimeUs(), sizeof(InitialOrderStatus.SendTime));
-    strncpy(InitialOrderStatus.InsertTime, Utils::getCurrentTimeUs(), sizeof(InitialOrderStatus.InsertTime));
+    strncpy(InitialOrderStatus.SendTime, TimeUtil::GetCurrentTimeUs(), sizeof(InitialOrderStatus.SendTime));
+    strncpy(InitialOrderStatus.InsertTime, TimeUtil::GetCurrentTimeUs(), sizeof(InitialOrderStatus.InsertTime));
     XTrader::EmplaceParallelMapEntryIfAbsent(m_OrderStatusMap, OrderRef, InitialOrderStatus);
 
     Message::TOrderStatus OrderStatus{};
@@ -911,7 +915,7 @@ void OESTradeGateWay::OnBusinessReject(const OesRptMsgHeadT *pRptMsgHead, const 
             }
             storedStatus.ErrorID = pOrderReject->ordRejReason;
             strncpy(storedStatus.ErrorMsg, errorString.c_str(), sizeof(storedStatus.ErrorMsg));
-            strncpy(storedStatus.UpdateTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.UpdateTime));
+            strncpy(storedStatus.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.UpdateTime));
             OrderStatus = storedStatus;
         });
     UpdateOrderStatus(OrderStatus);
@@ -936,7 +940,7 @@ void OESTradeGateWay::OnOrderInsert(const OesRptMsgHeadT *pRptMsgHead, const Oes
             strncpy(storedStatus.ErrorMsg, errorString.c_str(), sizeof(storedStatus.ErrorMsg));
             storedStatus.OrderStatus = Message::EOrderStatusType::EBROKER_ACK;
             XTrader::FormatToFixedBuffer(storedStatus.OrderLocalID, "{}", pOrderInsert->clOrdId);
-            strncpy(storedStatus.BrokerACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
+            strncpy(storedStatus.BrokerACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.BrokerACKTime));
             OrderStatus = storedStatus;
         });
     if(found)
@@ -1012,7 +1016,7 @@ void OESTradeGateWay::OnOrderReport(const OesRptMsgHeadT *pRptMsgHead, const Oes
             if(strnlen(storedStatus.OrderSysID, sizeof(storedStatus.OrderSysID)) == 0)
             {
                 strncpy(storedStatus.OrderSysID, pOrderReport->exchOrdId, sizeof(storedStatus.OrderSysID));
-                strncpy(storedStatus.ExchangeACKTime, Utils::getCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
+                strncpy(storedStatus.ExchangeACKTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedStatus.ExchangeACKTime));
                 exchangeAckDue = true;
             }
             OrderStatus = storedStatus;
@@ -1171,7 +1175,7 @@ void OESTradeGateWay::OnCashAssetVariation(const OesCashAssetItemT *pCashAssetIt
         AccountFund.ExchangeMargin = 0;
         AccountFund.Balance = pCashAssetItem->creditExt.totalAssetValue / 10000.0;
     }
-    strncpy(AccountFund.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
+    strncpy(AccountFund.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
 
     Message::PackMessage message;
     memset(&message, 0, sizeof(message));
@@ -1230,7 +1234,7 @@ void OESTradeGateWay::OnStockHoldingVariation(const OesStkHoldingItemT *pStkHold
         storedPosition.StockPosition.ShortDirectRepaid = 0;
         storedPosition.StockPosition.SpecialPositionAvl = pStkHoldingItem->creditExt.specialSecurityPositionAvailableQty; // 专项证券头寸可用数量
     }
-    strncpy(storedPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
+    strncpy(storedPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
     AccountPosition = storedPosition;
         });
 
@@ -1283,7 +1287,7 @@ void OESTradeGateWay::OnFundTrsfReject(const OesRptMsgHeadT *pRptMsgHead, const 
         strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
     }
 }
@@ -1316,7 +1320,7 @@ void OESTradeGateWay::OnFundTrsfReport(const OesRptMsgHeadT *pRptMsgHead, const 
         strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
         strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
         strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-        strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+        strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
         while(!m_ReportMessageQueue.Push(message));
     }
 }
@@ -1371,7 +1375,7 @@ void OESTradeGateWay::OnQueryCashAsset(const OesCashAssetItemT *pCashAsset, cons
         AccountFund.ExchangeMargin = 0;
         AccountFund.Balance = pCashAsset->creditExt.totalAssetValue / 10000.0;
     }
-    strncpy(AccountFund.UpdateTime, Utils::getCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
+    strncpy(AccountFund.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(AccountFund.UpdateTime));
 
     Message::PackMessage message;
     memset(&message, 0, sizeof(message));
@@ -1430,7 +1434,7 @@ void OESTradeGateWay::OnQueryStkHolding(const OesStkHoldingItemT *pStkHolding, c
         storedPosition.StockPosition.ShortDirectRepaid = 0;
         storedPosition.StockPosition.SpecialPositionAvl = pStkHolding->creditExt.specialSecurityPositionAvailableQty; // 专项证券头寸可用数量
     }
-    strncpy(storedPosition.UpdateTime, Utils::getCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
+    strncpy(storedPosition.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(storedPosition.UpdateTime));
     AccountPosition = storedPosition;
         });
 
@@ -1552,7 +1556,7 @@ void OESTradeGateWay::OnQueryIssue(const OesIssueItemT *pIssue, const OesQryCurs
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
     FMTLOG(fmtlog::INF, "OESTrader::OnQueryIssue Account:{} securityId:{} mktId:{} issueType:{} isCancelAble:{} issuePrice:{} issueQty:{} "
                         "underlyingSecurityId:{} securityName:{} securityType:{} subSecurityType:{}", 
@@ -1574,7 +1578,7 @@ void OESTradeGateWay::OnQueryLotWinning(const OesLotWinningItemT *pLotWinning, c
     strncpy(message.EventLog.Broker, m_XTraderConfig.Broker.c_str(), sizeof(message.EventLog.Broker));
     strncpy(message.EventLog.App, APP_NAME, sizeof(message.EventLog.App));
     strncpy(message.EventLog.Account, m_XTraderConfig.Account.c_str(), sizeof(message.EventLog.Account));
-    strncpy(message.EventLog.UpdateTime, Utils::getCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
+    strncpy(message.EventLog.UpdateTime, TimeUtil::GetCurrentTimeUs(), sizeof(message.EventLog.UpdateTime));
     while(!m_ReportMessageQueue.Push(message));
     FMTLOG(fmtlog::INF, "OESTrader::OnQueryLotWinning invAcctId:{} securityId:{} mktId:{} lotType:{} rejReason:{} lotDate:{} assignNum:{} "
                         "lotQty:{} lotPrice:{} lotAmt:{}", 
